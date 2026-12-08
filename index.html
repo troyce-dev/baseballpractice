@@ -78,10 +78,12 @@ textarea.cell{min-height:0;field-sizing:content;line-height:1.35}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:500;z-index:20;max-width:90vw}
 .bld{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:820px){.bld{grid-template-columns:minmax(0,1fr)}}
-.pk-panel{position:sticky;top:96px;max-height:calc(100vh - 110px)}
-@media (max-width:820px){.pk-panel{position:static;max-height:none}}
+.pk-panel{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:hidden;gap:10px}
+.pk-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pk-filters select{width:100%}
+@media (max-width:820px){.pk-panel{position:static;max-height:none;overflow:visible}.pklist{max-height:60vh}}
 .pk-chips{gap:5px}.pk-chips .chip{padding:3px 9px;font-size:.8rem;min-height:28px}
-.pklist{overflow:auto;min-height:120px;max-height:52vh;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px}
+.pklist{overflow:auto;flex:1 1 auto;min-height:140px;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px}
 .pk{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .pk.in{border-color:var(--accent)} .pk.off{opacity:.7}
 .pk-add{all:unset;cursor:pointer;padding:7px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -469,6 +471,93 @@ D('instvid','Instructional Video','class','mental','i',9,30,'Learn a skill or sy
 /* ----- containers & utility ----- */
 D('stations','Individual Defensive Stations','team','','b',7,20,'Players rotate through position stations. Coaches can pull pitchers to throw a bullpen.','Split into groups; rotate on the whistle.','Every station at game tempo.',nx({ct:'stations',dg:'none',q:'baseball practice stations'}));
 D('talk','Team talk / water','team','','b',7,5,'Time to talk, get water, or set up the next drill.','','',{x:1});
+
+/* ===== more drills ===== */
+/* warm-up & throwing */
+D('plyo','Plyo Ball Throwing Routine','warm','armcare','b',13,10,'Warm the arm with light plyo balls before catch play.','Reverse throws, pivot pickoffs and roll-ins into a wall or net with light plyo balls.|8–10 reps each.','Smooth and relaxed; never max effort cold.',{rp:1,eq:'Plyo balls, wall or net',dg:'wall',q:'plyo ball warm up routine baseball'});
+D('sprintform','Sprint Mechanics (A-skips, B-skips, wall drills)','warm','dyn speed','b',8,8,'Better running form makes every player faster on the bases.','Wall drill: lean into a wall, drive knees in a 1-2-3 rhythm.|A-skips, B-skips, fast leg.|Two build-up sprints.','Toe up, knee up, arm drive from the shoulder.',{dg:'lines',q:'sprint mechanics drills a skip b skip'});
+D('mobflow','Mobility Flow (hips, T-spine)','warm','armcare dyn','i',10,8,'Open the hips and upper back for rotation.','World\'s greatest stretch, 90/90 hip switches, open books, cat-cow.|5 reps each side.','Breathe and move slowly.',{rp:1,dg:'lines',q:'baseball mobility routine hips t spine'});
+D('longladder','Partner Long Toss Ladder','throw','strength accuracy','o',11,12,'Build distance in steps while keeping throws on target.','Start at 60 ft. Each three clean throws, both partners step back 15 ft.|A miss moves you up one step.','Throw through the partner on a line at the end.',{dg:'partners',q:'long toss ladder drill'});
+D('throwfollow','Throw & Follow Line Relay','throw','release accuracy','b',8,8,'Quick catch and release with movement.','Two lines facing 40 ft apart. Throw to the front of the other line, then run to the back of that line.|Race other groups to 25 clean throws.','Catch with two hands; feet to the target.',{dg:'lines',q:'throw and follow drill baseball'});
+D('hotpotato','Hot Potato Short Hops','throw','release hops','b',8,5,'Fast hands on short throws.','Partners 15 ft apart throw firm short hops back and forth as fast as possible for 30 seconds.','Glove forward to the hop, fast exchange.',{rp:1,dg:'partners',q:'hot potato baseball drill quick hands'});
+
+/* hitting */
+D('doubletee','Double Tee Bat Path','hit','contact hands','b',10,8,'Stay on plane through the zone.','Two tees in line with the pitch, about 12 inches apart. Ball on the front tee only.|Hit the ball without touching the back tee.','Barrel works on the pitch line, not chopping down.',{w:'T',dg:'tee',eq:'Two tees',q:'double tee bat path drill'});
+D('dropToss','Drop Toss','hit','hands contact','b',10,8,'Quick hands to a ball dropped from above.','Feeder stands on a bucket and drops the ball into the zone.|Hitter starts loaded and swings as the ball drops.','Short to the ball; no long swing.',{w:'F',dg:'flips',q:'drop toss hitting drill'});
+D('impactbag','Impact Bag','hit','contact ext hands','i',9,6,'Feel the contact position: hips turned, palm up, palm down.','Swing into a heavy bag and hold at contact for two seconds.|Coach checks the position.','Back heel up, front leg firm, head on the bag.',{w:'D',dg:'tee',eq:'Impact bag',q:'impact bag hitting drill'});
+D('pausego','Load-Hold-Go (coach call)','hit','load ffd','b',9,8,'Be loaded and foot down early enough to choose when to swing.','Hitter strides and loads on "load," holds, and swings on "go."|Coach varies the hold time.','Stay balanced while you wait.',{w:'TF',dg:'flips',q:'load and hold hitting drill timing'});
+D('stridebox','Stride Box','hit','ffd lower','b',8,6,'Land the front foot in the same spot, closed and on time.','Tape a small box where the front foot should land.|Land in the box before the swing starts, every rep.','Short, soft stride; land closed.',{w:'TF',dg:'tee',eq:'Tape',q:'stride landing drill hitting'});
+D('backleg','Back Leg Load (hands on knees)','hit','lower load','i',8,5,'Feel the load into the back hip.','No bat: hands on knees, shift weight into the back hip, then turn the hips through.|10 reps.','Back knee stays inside the back foot.',{w:'D',rp:1,dg:'lines',q:'back hip load drill hitting'});
+D('variedtoss','Varied-Timing Front Toss','hit','ffd load recog','b',11,8,'Make the hitter adjust: quick pitch, hold, and change of pace.','Feeder mixes quick tosses, delayed tosses and slower tosses.|Hitter must be foot down on time for each one.','Start early, adjust late.',{w:'F',dg:'flips',q:'front toss timing variation drill'});
+D('inoutcall','Inside/Outside Call','hit','contact oppo recog','b',10,8,'Hit the ball where it is pitched.','Feeder tosses inside or outside.|Inside: pull it. Outside: drive it the other way.','Let the outside pitch travel.',{w:'FB',dg:'flips',q:'inside outside front toss drill'});
+D('countbattle','Count Battles','hit','approach','b',11,12,'Hit in specific counts: hunt in 2-0 and 3-1, protect in 0-2 and 1-2.','Coach calls a count before each at-bat.|Hitter has to adjust the approach for that count.','Hitter\'s count: your pitch only. Two strikes: battle.',{w:'B',dg:'bp',q:'hitting counts approach drill'});
+D('linetarget','Line Drive Target','hit','contact power','b',10,10,'Hit hard line drives, not pop-ups or grounders.','Hang a target or tape a zone on the back net at line-drive height.|Score points for balls hit into the zone.','Barrel on the middle of the ball.',{w:'TFB',dg:'tee',q:'line drive target hitting drill'});
+D('batspeed','Bat Speed Ladder (sensor or radar)','hit','power','b',13,10,'Train intent: swing fast, measure it.','Measure 3 swings with a bat sensor or radar. Then try to beat the best number.','Fast and balanced; quality over number.',{w:'T',dg:'tee',eq:'Bat sensor or radar',q:'bat speed training drill sensor'});
+D('ttee','Two-Tee Height Read','hit','contact recog','b',11,8,'Decide late between two heights.','Two tees, high and low, one ball each. Coach calls one just before the swing.','See it, then swing; no guessing.',{w:'T',dg:'tee',eq:'Two tees',q:'two tee hitting drill'});
+
+/* bunting */
+D('buntpepper','Bunt Pepper','bunt','pivot sac','b',8,8,'Soft hands and bat control at short range.','Three fielders in a line 25 ft away toss to the bunter.|Bunter bunts back to the fielder the coach calls.','Catch the ball with the bat.',{dg:'bunt',q:'bunt pepper drill'});
+D('buntladder','Sacrifice Ladder (5 in a row)','bunt','sac','b',9,8,'Consistency under a little pressure.','Each bunter needs five good sacrifice bunts in a row off the machine or coach.|A miss starts the count over.','Strikes only; down with the legs.',{dg:'bp',q:'sacrifice bunt consistency drill'});
+D('buntlive','Bunting vs a Charging Defense','bunt','sac hitbunt','o',11,12,'Bunt with 1B and 3B crashing, like a game.','Live pitcher; 1B and 3B charge on the show.|Runner on first; play it out.','Get it past the pitcher or to the line.',{dg:'field',q:'bunt drill live defense charging'});
+D('buntrope','Rope Line Bunting','bunt','sac pivot','b',8,6,'Keep the bunt short and on the ground.','Lay a rope about 10 ft in front of home in an arc.|Bunts must stop before the rope.','Deaden it; give with the ball.',{dg:'bunt',eq:'Rope',q:'bunting target rope drill'});
+
+/* infield */
+D('backhandmove','Backhand on the Move','inf','fhbh feet','b',11,8,'Range to the backhand with a strong throw.','Coach rolls or hits to the backhand side.|Field off the right foot (RHT), plant and throw.','Glove out front of the left foot.',{dg:'fungo',q:'backhand fielding drill on the move'});
+D('dive','Dive & Recover','inf','glove','b',11,6,'Safe dives on balls you can\'t reach standing.','On grass or a mat: from a knee, dive and catch a toss.|Pop up and fake the throw.','Glove first, land on the chest, not the shoulder.',{dg:'partners',eq:'Mat indoors',q:'infield diving drill'});
+D('threeball','3-Ball Quick Feed','inf','ready glove transfer','b',9,6,'Fast reps on the ready position and transfer.','Coach rolls three balls in a row, left, middle, right.|Field each and drop it, reset to ready.','Ready before each ball.',{rp:1,dg:'fungo',q:'infield quick feet ground ball drill'});
+D('glovetoss','Glove Flip (2B/SS)','inf','dp transfer','b',11,6,'The glove flip on a ball close to the bag.','Ball rolled near second. Field and glove-flip to the bag without taking the ball out.','Stiff wrist; show the ball.',{dg:'dp',q:'glove flip double play'});
+D('ifpops','Infield Pop-up Priority','inf','infcomm','b',9,8,'Infielders know who takes the pop-up.','Coach throws or hits pops between infielders and around the mound.|Call it three times; the other peels.','SS and 2B have priority over the corners.',{dg:'flycomm',q:'infield pop up priority drill'});
+D('hole','Deep in the Hole Throw','inf','feet transfer','o',12,8,'The long throw from deep short.','Ground balls deep in the hole. Plant the right foot and throw, or crow hop if there\'s time.','Plant hard; throw through first.',{dg:'fungo',q:'shortstop deep hole throw drill'});
+D('findbag','1B: Find the Bag','inf','glove','b',9,6,'First basemen get to the bag and set up fast.','From the fielding spot, sprint to the bag, heels on it, face the thrower.|Coach throws on arrival.','Get there, then stretch late.',{dg:'field',q:'first base footwork find the bag'});
+D('badhop','Bad-Hop Reaction (tennis balls)','inf','glove hops','i',9,6,'React to weird hops.','Coach throws tennis balls hard into the floor at different angles.|Fielder reacts and catches.','Soft hands; stay low.',{rp:1,dg:'partners',eq:'Tennis balls',q:'reaction ground ball drill tennis'});
+D('paddle','Paddle Glove Drill','inf','glove transfer','b',10,6,'Soft hands and a fast exchange.','Use a flat training glove.|Ground balls; field and transfer quickly.','Funnel to the middle; give with the ball.',{rp:1,dg:'partners',eq:'Paddle glove',q:'paddle glove fielding drill'});
+
+/* outfield */
+D('overhead','Ball Over the Head: Drop & Spin','of','drop routes','b',11,8,'Recover on a ball hit right over you.','Coach throws directly over the head.|Drop step, then spin to the other side if you lose it.','Turn the head first.',{dg:'of',q:'outfield ball over head drill'});
+D('offwall','Ball off the Wall','of','ofgb ofthrow','o',12,8,'Play the carom and get the ball in fast.','Coach throws balls off the fence.|OF reads the bounce, fields and throws to the cut.','Get to the wall, then react.',{dg:'of',q:'outfield fence carom drill'});
+D('gapangle','Gap Angles','of','routes ofcomm','o',10,10,'Take the right angle to cut balls off in the gap.','LF and CF (or CF and RF) together. Coach hits into the gap.|Talk; one cuts it off, the other backs up.','Take a deep angle; get there to the ball\'s path.',{dg:'flycomm',q:'outfield gap angle drill'});
+D('shallowfly','Shallow Fly Priority (OF vs IF)','of','ofcomm infcomm','b',10,8,'The Texas leaguer: outfield coming in has priority.','Coach throws shallow fly balls between OF and IF.|OF calls it early; IF peels off.','OF has priority coming in.',{dg:'flycomm',q:'shallow fly ball priority drill'});
+D('ofrace','Do-or-Die Relay Race','game','ofgb ofthrow compete','o',10,10,'Speed and accuracy on do-or-die throws.','Two groups race: field a roller, throw to the cut, cut throws home.|First to five clean plays wins.','Clean is faster than rushed.',{dg:'cuts',q:'outfield throwing relay race'});
+
+/* pitching */
+D('wall','Wall Leg-Lift Drill','pitch','balance','i',9,6,'Stop drifting early: stay tall at the top of the lift.','Back hip near a wall. Lift without touching the wall, hold, then stride away.','Hip loads, does not slide.',{rp:1,dg:'mound',q:'pitching wall drill balance'});
+D('frontleg','Front Leg Block','pitch','stride arm','b',11,8,'A firm front leg to transfer energy to the arm.','From the stride position, throw with a firm front leg.|Hold the finish.','Front knee firms up at release.',{dg:'mound',q:'front leg block pitching drill'});
+D('stepbehind','Step-Behind Throws','pitch','arm stride','b',10,6,'Rhythm and momentum to the plate.','Step behind with the back foot, then stride and throw at 75%.','Moving to the target before the arm goes.',{dg:'partners',q:'step behind throwing drill pitchers'});
+D('sequence','Sequence Bullpen (call the count)','pitch','command grips','b',12,15,'Pitch like it\'s a game.','Catcher or coach calls the count and the hitter.|Pitcher throws the right pitch to the right spot for that count.','Get ahead: strike one.',{dg:'mound',q:'pitching bullpen game simulation'});
+D('pcover','Cover Home on a Wild Pitch','pitch','pfp','b',11,6,'Pitcher covers the plate when the ball gets by.','Runner on third. Coach throws a ball to the backstop.|Pitcher sprints to the plate; catcher retrieves and throws.','Straddle the front of the plate; tag low.',{dg:'pfp',q:'pitcher covering home wild pitch'});
+D('pitchlong','Pitcher Long Toss Plan','pitch','arm','o',13,15,'Arm health and arm strength for pitchers.','Follow the throwing program: stretch out to distance, then pull back in on a line.','Stop when the arm tightens.',{dg:'partners',q:'pitcher long toss program'});
+
+/* catching */
+D('stick','Stick-It Framing','catch','receive','b',11,6,'Present the strike and hold it.','Partner throws to the edges.|Catch, stick it for one second.','Quiet body; glove does the work.',{dg:'catcher',q:'catcher framing drill'});
+D('tennisblock','Rapid Tennis Ball Blocks','catch','block','i',9,6,'Lots of blocking reps without pain.','Coach throws tennis balls in the dirt quickly.|Catcher blocks each, recovers to stance.','Glove down first; chin down.',{rp:1,dg:'catcher',eq:'Tennis balls',q:'catcher blocking tennis ball drill'});
+D('callgame','Pitch-Calling Game','catch','receive','i',13,15,'Catchers learn to call pitches.','Whiteboard or video: catcher calls the pitch for each count and hitter.|Coach explains choices.','Know your pitcher\'s best pitch.',{dg:'none',q:'catcher pitch calling'});
+D('cmachine','Receiving off the Machine','catch','receive block','b',12,8,'Game-speed receiving.','Machine at game speed; random locations.|Catch and stick, then add blocks.','Be early to the spot.',{dg:'catcher',q:'catcher receiving pitching machine'});
+
+/* baserunning */
+D('lhpread','Reading the Left-Hander','run','leads steal reads','b',12,8,'Steal on a lefty without getting picked.','LHP delivers or picks to first.|Runners read the front leg and shoulders.','If the leg crosses the back of the rubber, he\'s going home.',{dg:'run1',q:'reading left handed pitcher pickoff'});
+D('delayed','Delayed Steal','run','steal reads','o',12,8,'Steal off a lazy defense.','Runner takes extra secondary shuffles and goes as the catcher throws back or the middle infielders relax.','Read the middle infielders.',{dg:'run1',q:'delayed steal baseball'});
+D('lead2','Leads & Reads from Second','run','leads reads','o',11,8,'Leads at second with no one holding you.','Bigger primary lead; three-step secondary.|Coach hits ground balls and liners; runner reacts.','Ball in front of you: hold. Behind you: go.',{dg:'run',q:'baserunning lead from second'});
+D('round3','Rounding Third (score on the turn)','run','turns','o',10,8,'A good turn at third saves a step at home.','Runner from second on a single. Arc early, hit the inside corner of third, read the coach.','Arc before the base, not at it.',{dg:'run',q:'rounding third base drill'});
+D('hard90','Hard 90 Race','game','h1 speed compete','b',7,6,'Run hard to first every time.','Two runners race home to first from a swing.|Losers do the next drill\'s setup.','Run through the base.',{dg:'run',q:'hustle home to first drill'});
+D('read3','Dirt Ball Read at Third','run','reads','o',12,8,'Score on the ball in the dirt.','Runner at third, secondary lead.|Coach throws in the dirt; runner goes on the downward angle.','Read early, go hard.',{dg:'run',q:'ball in dirt read third base'});
+D('twoout','Two-Out Running','run','reads turns','o',10,8,'With two outs, run on contact.','Runners on base; coach calls two outs.|Go on any contact.','Run on contact; score on singles.',{dg:'run',q:'two out baserunning'});
+
+/* agility */
+D('bounds','Lateral Bounds','agil','cod power','b',11,5,'Lateral power for range and first-step quickness.','Bound side to side and stick each landing.|3 sets of 6.','Land soft, knees out.',{dg:'agline',q:'lateral bounds drill'});
+D('reactball','Reaction Ball','agil','cod','b',8,6,'Hand-eye and quick reactions.','Throw a reaction ball against a wall or the ground; catch the odd bounce.','Stay low; quick feet.',{dg:'wall',eq:'Reaction ball',q:'reaction ball drill baseball'});
+D('starts','Sprint Starts (steal stance)','agil','speed steal','b',9,6,'Explosive starts from the base-stealing stance.','From a lead stance, crossover and sprint 10 yards.|6 reps.','Low and fast arms.',{dg:'agline',q:'base stealing start drill'});
+
+/* team */
+D('wpcover','Wild Pitch / Passed Ball Coverage','team','pfp cpop','b',11,8,'Everyone knows the job when the ball gets by.','Runner on third. Ball to the backstop.|Catcher retrieves; pitcher covers home; corners back up.','Talk: "Two!" or "Home!"',{dg:'field',q:'wild pitch coverage defense'});
+D('infin','Infield In / Back / Double-Play Depth','team','relays','o',11,10,'Positioning by situation.','Coach calls the situation; infielders move to in, halfway, DP depth or back.|Add a ground ball to play.','Know the depth before the pitch.',{dg:'field',q:'infield in vs back positioning'});
+D('doublecut','Double Cut Relay Race','game','relays cuts compete','o',11,10,'Fast and accurate relays.','Two teams line up OF to home with two cutoffs.|Race the ball to the plate and back.','Turn glove side; hit the chest.',{dg:'cuts',q:'double cut relay race drill'});
+D('sitinnings','Situational Innings','team','relays approach','o',11,25,'Start each inning with runners on and a count.','Example: runner on second, nobody out, 1-1 count.|Play the inning live.','Play the situation, not the score.',{dg:'field',q:'situational scrimmage baseball'});
+
+/* games */
+D('derby','Line-Drive Derby','game','contact compete','b',9,10,'Fun hitting contest that rewards line drives.','Each hitter gets 10 pitches. Line drives and hard ground balls through the middle score.','Hard and on a line beats high.',{dg:'bp',q:'line drive derby hitting game'});
+D('wiffle','Wiffle Ball Game','game','approach compete','i',7,20,'An indoor game with real situations.','Wiffle balls and bats in the gym. Play innings with runners and outs.','Run the bases right.',{dg:'gym',eq:'Wiffle balls and bats',q:'indoor wiffle ball game practice'});
+D('defpoints','Defensive Points Game','game','compete glove','o',9,15,'Defense earns points for clean plays.','Coach hits fungos. Clean play +1, error −1, great play +2.|Play to 10.','Every ball counts.',{dg:'fungo',q:'defensive points game baseball'});
+D('buntrun','Bunt & Run Game','game','sac h1 compete','b',8,10,'Bunt and race to first.','Bunter bunts and runs; fielders field and throw.|Runner safe = 1 point, out = 0.','Bunt it down, then run.',{dg:'bunt',q:'bunt and run game youth baseball'});
 
 const DMAP=Object.fromEntries(LIB.map(d=>[d.id,d]));
 
@@ -875,6 +964,8 @@ function pickerList(plan){
   ds.sort((a,b)=>(fitsEnv(b,plan.env)-fitsEnv(a,plan.env))||((fb(b.id).fav?1:0)-(fb(a.id).fav?1:0))||((b.src?1:0)-(a.src?1:0))||a.n.localeCompare(b.n));
   return ds.map(d=>{const off=!fitsEnv(d,plan.env);return `<div class="pk ${inP.has(d.id)?'in':''} ${off?'off':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(d.n)}</span><span class="pk-m">${d.src?'<span class="tag hi">Ours</span> ':''}${off?`<span class="tag w">${d.env==='o'?'Outdoor only':'Indoor only'}</span> `:''}${esc(CATN[d.c])} · ${d.ct?'':d.m+'m'}</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`}).join('')||'<p class="small muted">No drills match.</p>';
 }
+const pkFoot=plan=>{const n=pickerCount(plan);return `${n} drill${n===1?"":"s"}. Click one to add it${ui.cat==='pre'?' to pre-practice':''}. ☆ = favorite. "Ours" = your folder.`};
+const pickerCount=plan=>(pickerList(plan).match(/class="pk /g)||[]).length;
 const ktags=d=>(d.k||[]).slice(0,3).map(k=>`<span class="tag">${esc(SK[k]?SK[k][1]:k)}</span>`).join('');
 function subEditor(plan,b,i){const d=byId(b.id);
   if(d.ct==='rounds'){const opts=allDrills().filter(x=>x.c==='hit'&&!x.ct&&(x.w||'').includes(d.sw)&&fitsAge(x,plan.age));
@@ -909,10 +1000,10 @@ function planView(plan){
    <div class="bld"><section class="card pk-panel" aria-label="Add drills"><h3>Add drills</h3>
     <button class="dash" data-act="talk">+ Add a team talk or break</button>
     <input type="search" id="dsearch" placeholder="Search drills…" value="${esc(ui.dq||'')}" aria-label="Search drills">
-    <div class="chips pk-chips">${pkChips.map(x=>chip('pcat',x[0],x[1],ui.cat===x[0])).join('')}</div>
-    ${ui.cat&&SKBYCAT(ui.cat).length?`<div class="chips pk-chips"><span class="small muted">Skill:</span>${chip('pskill','','Any',!ui.skill)}${SKBYCAT(ui.cat).map(k=>chip('pskill',k,SK[k][1],ui.skill===k,'g')).join('')}</div>`:''}
+    <div class="pk-filters"><label class="f small">Area<select id="pkcat" aria-label="Drill area">${pkChips.map(x=>`<option value="${x[0]}" ${ui.cat===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>
+    ${ui.cat&&SKBYCAT(ui.cat).length?`<label class="f small">Skill<select id="pkskill" aria-label="Skill">${['<option value="">Any skill</option>'].concat(SKBYCAT(ui.cat).map(k=>`<option value="${k}" ${ui.skill===k?'selected':''}>${esc(SK[k][1])}</option>`)).join('')}</select></label>`:''}</div>
     <label class="row small"><input type="checkbox" id="allages" ${ui.allAges?'checked':''}> Show drills for older ages</label>
-    <div class="pklist" id="pklist">${pickerList(plan)}</div><p class="small muted">Click a drill to add it${ui.cat==='pre'?' to pre-practice':''}. ☆ marks a favorite. "Ours" = from your drill folder.</p></section>
+    <div class="pklist" id="pklist">${pickerList(plan)}</div><p class="small muted pk-foot">${pkFoot(plan)}</p></section>
    <section class="card"><div class="row spread"><h3>Practice drills</h3><span class="small muted">${tot} min</span></div>
     <p class="hint">Drag <b>⠿</b> to reorder. Click a drill's name for details, diagram, rounds or stations. Focus a drill and press <kbd>Space</kbd> for a similar one.</p>
     <div class="pre-box"><div class="row spread"><b>Pre-practice</b><label class="row small">Minutes <input type="number" class="bnum" data-premin="1" min="0" max="45" value="${+plan.preMin||0}"></label></div>
@@ -1061,6 +1152,8 @@ document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.id==='datepick'&&t.value){ui.date=t.value;ui.ci=null;ui.rebuild=false;render();return}
   if(t.id==='teamname_in'){S.set.team=t.value.trim();save();$('#teamname').textContent=S.set.team;return}
   if(t.id==='allages'){ui.allAges=t.checked;render();return}
+  if(t.id==='pkcat'){ui.cat=t.value;ui.skill='';render();return}
+  if(t.id==='pkskill'){ui.skill=t.value;render();return}
   if(t.dataset.htext!=null){S.handouts[t.dataset.htext]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
   if(t.dataset.hcues){const c=hk('cues');c[t.dataset.hcues]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);save();render();return}
   if(t.dataset.hrow){hk(t.dataset.hrow)[+t.dataset.i][+t.dataset.j]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
@@ -1079,7 +1172,7 @@ document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.dataset.slab){const [i,j]=t.dataset.slab.split(':').map(Number);p.blocks[i].sub[j].lab=t.value;save();return}
   if(t.dataset.scat){const [i,j]=t.dataset.scat.split(':').map(Number),s=p.blocks[i].sub[j];s.cat=t.value;const x=pickOne({env:p.env,age:p.age,focus:p.focus},p.date+j,new Set(p.blocks[i].sub.map(z=>z.id)),y=>y.c===s.cat);s.id=x?x.id:'';s.lab=CATN[s.cat].split(' ')[0];savePlan();return}
 });
-document.addEventListener('input',e=>{if(e.target.id!=='dsearch')return;ui.dq=e.target.value;const el=$('#pklist'),p=curPlan();if(el&&p)el.innerHTML=pickerList(p)});
+document.addEventListener('input',e=>{if(e.target.id!=='dsearch')return;ui.dq=e.target.value;const el=$('#pklist'),p=curPlan();if(el&&p){el.innerHTML=pickerList(p);const f=$('.pk-foot');if(f)f.textContent=pkFoot(p)}});
 document.addEventListener('keydown',e=>{if(e.key!==' '||ui.tab!=='today')return;const li=e.target.closest&&e.target.closest('li[data-blk]');if(!li||e.target!==li)return;e.preventDefault();const i=+li.dataset.blk,p=curPlan();if(p&&swapBlock(p,i)){savePlan();const n=document.querySelector('li[data-blk="'+i+'"]');if(n)n.focus()}});
 /* drag to reorder */
 let bd=null;
