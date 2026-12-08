@@ -106,6 +106,7 @@ button.dash{border:2px dashed var(--line);background:transparent;color:var(--acc
 .bnum{width:66px}
 .bdet{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
 .bdet-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.bdet-grid>div:first-child{flex:1 1 260px;min-width:0}.bdet-fig{flex:0 1 320px;min-width:200px}
+.bedit{display:flex;flex-direction:column;gap:8px}.bedit textarea,.bedit input[type=text]{width:100%;font:inherit;font-size:14px}.bedit .acts{margin-top:2px}
 .bdet-fig svg{width:100%;height:auto;display:block;border-radius:6px}
 .pi{margin:0 0 6px}.pi b{display:block;font:600 .85rem var(--display);letter-spacing:.04em;color:var(--muted)}
 .subrow{gap:6px;flex-wrap:nowrap}.subrow select{flex:1;min-width:0}.slab{width:96px}
@@ -616,7 +617,7 @@ const clock=(start,off)=>{if(!start)return Math.floor(off/60)+':'+String(off%60)
 
 /* ---------- state ---------- */
 const LS='bb-practice-planner.v1';
-const DEF={set:{team:'',age:12,env:'o',phase:'feb',minutes:120,start:'',stations:'std',roster:[]},plans:{},fb:{},custom:[],pre:[{id:'bands',r:15},{id:'2kdbare',r:10},{id:'2kdskips',r:10},{id:'primlead',r:5}],preMin:10,handouts:{}};
+const DEF={set:{team:'',age:12,env:'o',phase:'feb',minutes:120,start:'',stations:'std',roster:[]},plans:{},fb:{},dedit:{},custom:[],pre:[{id:'bands',r:15},{id:'2kdbare',r:10},{id:'2kdskips',r:10},{id:'primlead',r:5}],preMin:10,handouts:{}};
 let S=clone(DEF);
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S=Object.assign(clone(DEF),j);S.set=Object.assign(clone(DEF.set),j.set||{})}}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -686,7 +687,7 @@ function swapBlock(plan,i){
   let cs=candidates(a,x=>x.c===d.c&&!inP.includes(x.id)&&!skip.includes(x.id));
   if(!cs.length){b.skip=[];cs=candidates(a,x=>x.c===d.c&&!inP.includes(x.id))}
   if(!cs.length)return false;
-  cs.sort((x,y)=>(sc(y,d.k)-sc(x,d.k)));b.id=cs[0].id;b.skip=skip;delete b.note;return true;
+  cs.sort((x,y)=>(sc(y,d.k)-sc(x,d.k)));b.id=cs[0].id;b.skip=skip;delete b.note;delete b.ed;delete b.label;return true;
 }
 
 /* ---------- diagrams ---------- */
@@ -768,7 +769,11 @@ function drillVisual(d,o){const g=dgFor(d);return g?dgSVG(g,Object.assign({cap:d
 
 /* ---------- printable sheet ---------- */
 const qIndex=p=>p.quote!=null?p.quote%QUOTES.length:Math.floor(hash01(p.date+'q')*QUOTES.length);
-function blockTitle(b){const d=byId(b.id);return b.label||(d?d.n:'')}
+const myEd=id=>(S.dedit||{})[id]||{};
+/* the drill as the coach has edited it: this block's edits, then saved library edits, then the original */
+function edDrill(b){const d=byId(b.id);if(!d)return d;const L=myEd(d.id),E=b.ed||{},g=k=>E[k]!=null?E[k]:L[k]!=null?L[k]:d[k];return Object.assign({},d,{n:b.label||L.n||d.n,p:g('p'),h:g('h'),cu:g('cu'),eq:g('eq')})}
+const isEdited=b=>!!(b.label||(b.ed&&Object.keys(b.ed).length));
+function blockTitle(b){const d=byId(b.id);return b.label||(d?(myEd(d.id).n||d.n):'')}
 const noteLines=n=>String(n||'').split('\n').map(x=>x.trim()).filter(Boolean);
 function subLines(b){const d=byId(b.id);if(!d||!d.ct)return[];
   if(d.ct==='rounds')return (b.sub||[]).map((s,i)=>{const x=byId(s.id);return x?{t:'Round '+(i+1)+': '+x.n,c:x.cu[0]||''}:null}).filter(Boolean);
@@ -779,7 +784,7 @@ function sheetHTML(plan){
   const pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,b)=>s+b.min,0)+preMin;
   const Q=QUOTES[qIndex(plan)],names=(plan.present||[]).filter(n=>S.set.roster.includes(n)),AI=AGEINFO(plan.age);
   let off=preMin,n=0;
-  const cards=plan.blocks.map(b=>{const d=byId(b.id);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=b.min;const sub=subLines(b),nl=noteLines(b.note);
+  const cards=plan.blocks.map(b=>{const d=edDrill(b);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=b.min;const sub=subLines(b),nl=noteLines(b.note);
     return `<article class="sd"><h3><span class="sd-n">${n}.</span> ${esc(blockTitle(b))} <small>(${t}${b.min} min)</small></h3>
      ${d.x?'':sub.length?`<ul class="sd-sub">${sub.map(x=>`<li><b>${esc(x.t)}</b>${x.c?` <span>${esc(x.c)}</span>`:''}</li>`).join('')}</ul>`:`<ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}`}
      ${nl.length?(nl.length>1?`<ol class="sd-note">${nl.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="sd-note">${esc(nl[0])}</p>`):''}
@@ -875,7 +880,7 @@ async function planDocx(plan){
   side+=H('SETUP')+[envLabel(plan.env)+' practice',ageLabel(plan.age)+': '+AI.f,'Pitch Smart daily max: '+AI.pc+' pitches'].map(x=>P(R(x),{after:20})).join('');
   if(plan.note)side+=H('NOTES')+P(R(plan.note),{after:20});
   let main='',off=preMin,n=0;
-  for(const x of plan.blocks){const d=byId(x.id);if(!d)continue;n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=x.min;
+  for(const x of plan.blocks){const d=edDrill(x);if(!d)continue;n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=x.min;
     main+=P(R(n+'. '+blockTitle(x).toUpperCase(),{b:1,sz:26,c:'14213D'})+R('  ('+t+x.min+' min)',{sz:20,c:'4A5568'}),{before:n>1?200:0,after:60,keep:1});
     const sub=subLines(x);
     if(sub.length)sub.forEach(s=>{main+=P(R('•  '+s.t,{b:1})+(s.c?R('  '+s.c,{c:'4A5568'}):''),{ind:200,after:20,keep:1})});
@@ -962,7 +967,7 @@ function pickerList(plan){
   if(k)ds=ds.filter(d=>(d.k||[]).includes(k));
   if(q)ds=ds.filter(d=>(d.n+' '+CATN[d.c]+' '+(d.k||[]).map(x=>SK[x]?SK[x][1]:'').join(' ')).toLowerCase().includes(q));
   ds.sort((a,b)=>(fitsEnv(b,plan.env)-fitsEnv(a,plan.env))||((fb(b.id).fav?1:0)-(fb(a.id).fav?1:0))||((b.src?1:0)-(a.src?1:0))||a.n.localeCompare(b.n));
-  return ds.map(d=>{const off=!fitsEnv(d,plan.env);return `<div class="pk ${inP.has(d.id)?'in':''} ${off?'off':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(d.n)}</span><span class="pk-m">${d.src?'<span class="tag hi">Ours</span> ':''}${off?`<span class="tag w">${d.env==='o'?'Outdoor only':'Indoor only'}</span> `:''}${esc(CATN[d.c])} · ${d.ct?'':d.m+'m'}</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`}).join('')||'<p class="small muted">No drills match.</p>';
+  return ds.map(d=>{const off=!fitsEnv(d,plan.env);return `<div class="pk ${inP.has(d.id)?'in':''} ${off?'off':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(myEd(d.id).n||d.n)}</span><span class="pk-m">${d.src?'<span class="tag hi">Ours</span> ':''}${off?`<span class="tag w">${d.env==='o'?'Outdoor only':'Indoor only'}</span> `:''}${esc(CATN[d.c])} · ${d.ct?'':d.m+'m'}</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`}).join('')||'<p class="small muted">No drills match.</p>';
 }
 const pkFoot=plan=>{const n=pickerCount(plan);return `${n} drill${n===1?"":"s"}. Click one to add it${ui.cat==='pre'?' to pre-practice':''}. ☆ = favorite. "Ours" = your folder.`};
 const pickerCount=plan=>(pickerList(plan).match(/class="pk /g)||[]).length;
@@ -974,14 +979,21 @@ function subEditor(plan,b,i){const d=byId(b.id);
   return `<div class="q"><b class="small">Stations (${(b.sub||[]).length} × ${per} min)</b>${(b.sub||[]).map((s,j)=>{const opts=allDrills().filter(x=>x.c===s.cat&&!x.ct&&!x.x&&fitsAge(x,plan.age));return `<div class="row subrow"><input type="text" class="slab" data-slab="${i}:${j}" value="${esc(s.lab)}" aria-label="Station name"><select data-scat="${i}:${j}" aria-label="Station area">${CATS.filter(c=>c[0]!=='class').map(c=>`<option value="${c[0]}" ${c[0]===s.cat?'selected':''}>${esc(c[1])}</option>`).join('')}</select><select data-sub="${i}:${j}" aria-label="Station drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}${fitsEnv(x,plan.env)?'':' (other setting)'}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove station">×</button></div>`}).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a station</button></div></div>`;
 }
 function blockRow(plan,b,i){
-  const d=byId(b.id);if(!d)return'';const f=fb(d.id),open=ui.bopen===i,off=!fitsEnv(d,plan.env),young=!fitsAge(d,plan.age);
+  const d=byId(b.id);if(!d)return'';const e=edDrill(b),f=fb(d.id),open=ui.bopen===i,off=!fitsEnv(d,plan.env),young=!fitsAge(d,plan.age);
   let h=`<li class="brow ${f.rating==='ban'?'banned':''}" tabindex="0" data-blk="${i}" aria-label="${esc(blockTitle(b))}. Press space for a similar drill."><span class="hdl" data-drag="blk" data-i="${i}" title="Drag to reorder">⠿</span><span class="bn">${i+1}</span>
    <div class="bmain">${d.x?`<input type="text" value="${esc(b.label||d.n)}" data-blabel="${i}" aria-label="Name of this block">`:`<button class="bname" data-act="bopen" data-v="${i}" aria-expanded="${open}">${esc(blockTitle(b))} <span aria-hidden="true">✎</span></button>`}
     <div class="row small"><label class="row bmin"><input type="number" class="bnum" min="1" max="120" value="${b.min}" data-bmin="${i}" aria-label="Minutes"> min</label>${d.x?'':`<span class="tag n">${esc(CATN[d.c])}</span>`}${d.src?'<span class="tag hi">Our drill</span>':''}${off?`<span class="tag w">${d.env==='o'?'Outdoor only':'Indoor only'}</span>`:''}${young?'<span class="tag b">Older ages</span>':''}${b.why?`<span class="tag g">${esc(b.why)}</span>`:''}${f.rating==='great'?'<span class="tag g">Works for us</span>':''}${f.rating==='meh'?'<span class="tag w">Did not work well</span>':''}</div>
     ${d.ct&&!open?`<div class="small muted">${subLines(b).map(x=>esc(x.t)).join(' · ')}</div>`:''}</div>
    <button class="sm xbtn" data-act="rm" data-i="${i}" aria-label="Remove ${esc(blockTitle(b))}">×</button>`;
   if(open&&!d.x)h+=`<div class="bdet">
-     <div class="bdet-grid"><div><p class="pi"><b>Purpose</b>${esc(d.p)}</p>${d.ct?subEditor(plan,b,i):`<ol class="small">${d.h.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.cu.length?`<p class="small"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}<div class="row small">${ktags(d)}</div>${d.eq?`<p class="small"><b>Equipment:</b> ${esc(d.eq)}</p>`:''}`}
+     <div class="bdet-grid"><div class="bedit">
+      <label class="f small">Drill name<input type="text" data-bed="${i}:n" value="${esc(e.n)}"></label>
+      <label class="f small">Purpose<textarea data-bed="${i}:p" rows="2">${esc(e.p)}</textarea></label>
+      ${d.ct?subEditor(plan,b,i):`<label class="f small">Steps (one per line)<textarea data-bed="${i}:h" rows="${Math.min(8,e.h.length+2)}">${esc(e.h.join('\n'))}</textarea></label>
+      <label class="f small">Coach it: cues (one per line)<textarea data-bed="${i}:cu" rows="${Math.min(6,e.cu.length+1)}">${esc(e.cu.join('\n'))}</textarea></label>
+      <label class="f small">Equipment<input type="text" data-bed="${i}:eq" value="${esc(e.eq||'')}" placeholder="Balls, tees, cones…"></label>
+      <div class="row small">${ktags(d)}</div>`}
+      <div class="acts"><span class="small muted">${isEdited(b)?'Edited for this practice.':(Object.keys(myEd(d.id)).length?'Using your saved version.':'Changes apply to this practice.')}</span>${isEdited(b)?`<button class="sm" data-act="edKeep" data-i="${i}">Save as my version for future practices</button>`:''}${isEdited(b)||Object.keys(myEd(d.id)).length?`<button class="sm" data-act="edReset" data-i="${i}">Reset to original</button>`:''}</div>
       ${d.ct==='stations'?'':`<p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${f.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p>`}</div>
       ${d.ct==='stations'?'':`<div class="bdet-fig">${drillVisual(d)}</div>`}</div>
      <label class="f small">${d.id==='coachbp'?'Rounds (one per line)':'Notes for this block (one per line)'}<textarea data-bnote="${i}" rows="3">${esc(b.note||'')}</textarea></label>
@@ -1115,6 +1127,8 @@ document.addEventListener('click',async e=>{
     savePlan();return}
   if(a==='talk'){p.blocks.push({id:'talk',min:5,label:'Team talk / water'});savePlan();return}
   if(a==='bopen'){ui.bopen=ui.bopen===+v?null:+v;render();return}
+  if(a==='edKeep'){const b=p.blocks[+t.dataset.i],id=b.id;S.dedit=S.dedit||{};const L=Object.assign({},S.dedit[id],b.ed||{});if(b.label)L.n=b.label;S.dedit[id]=L;delete b.ed;delete b.label;save();render();toast('Saved. This drill will use your version in future practices.');return}
+  if(a==='edReset'){const b=p.blocks[+t.dataset.i];if(!isEdited(b)&&S.dedit)delete S.dedit[b.id];delete b.ed;delete b.label;save();render();toast('Back to the original drill.');return}
   if(a==='rm'){p.blocks.splice(+t.dataset.i,1);ui.bopen=null;savePlan();return}
   if(a==='swap'){if(!swapBlock(p,+t.dataset.i))toast('No similar drill for this setting and age.');savePlan();return}
   if(a==='rate'){const [id,r]=v.split(':');setFb(id,{rating:fb(id).rating===r?'':r});render();return}
@@ -1165,6 +1179,11 @@ document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.dataset.bmin){p.blocks[+t.dataset.bmin].min=clamp(+t.value||1,1,240);savePlan();return}
   if(t.dataset.blabel){p.blocks[+t.dataset.blabel].label=t.value;save();return}
   if(t.dataset.bnote){p.blocks[+t.dataset.bnote].note=t.value;save();return}
+  if(t.dataset.bed){const [i,k]=t.dataset.bed.split(':'),b=p.blocks[+i],d=byId(b.id),base=Object.assign({},d,myEd(d.id));
+    if(k==='n'){const v=t.value.trim();if(!v||v===base.n)delete b.label;else b.label=v}
+    else{const v=(k==='h'||k==='cu')?t.value.split('\n').map(x=>x.trim()).filter(Boolean):t.value.trim();b.ed=b.ed||{};
+      if(JSON.stringify(v)===JSON.stringify(base[k]||(k==='eq'?'':[])))delete b.ed[k];else b.ed[k]=v;if(!Object.keys(b.ed).length)delete b.ed}
+    save();render();return}
   if(t.dataset.premin){p.preMin=clamp(+t.value||0,0,60);savePlan();return}
   if(t.dataset.preps){p.pre[+t.dataset.preps].r=t.value;save();return}
   if(t.dataset.flink){const u=t.value.trim();if(u&&!/^https:\/\//.test(u)){toast('Links need to start with https://');return}setFb(t.dataset.flink,{link:u});render();return}
