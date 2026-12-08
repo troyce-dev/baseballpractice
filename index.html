@@ -107,6 +107,7 @@ button.dash{border:2px dashed var(--line);background:transparent;color:var(--acc
 .bdet{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
 .bdet-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.bdet-grid>div:first-child{flex:1 1 260px;min-width:0}.bdet-fig{flex:0 1 320px;min-width:200px}
 .bedit{display:flex;flex-direction:column;gap:8px}.bedit textarea,.bedit input[type=text]{width:100%;font:inherit;font-size:14px}.bedit .acts{margin-top:2px}
+.sd-ed{position:relative;cursor:pointer;border-radius:6px;transition:box-shadow .15s}.sd-ed:hover,.sd-ed:focus{box-shadow:0 0 0 2px #1f3c88;outline:none}.sd-pen{position:absolute;top:4px;right:6px;font-size:12px;font-weight:700;color:#1f3c88;opacity:.55}.sd-ed:hover .sd-pen{opacity:1}.sd-editing{background:#f4f7fd;box-shadow:0 0 0 2px #1f3c88;border-radius:6px;padding:10px}
 .bdet-fig svg{width:100%;height:auto;display:block;border-radius:6px}
 .pi{margin:0 0 6px}.pi b{display:block;font:600 .85rem var(--display);letter-spacing:.04em;color:var(--muted)}
 .subrow{gap:6px;flex-wrap:nowrap}.subrow select{flex:1;min-width:0}.slab{width:96px}
@@ -780,12 +781,24 @@ function subLines(b){const d=byId(b.id);if(!d||!d.ct)return[];
   const per=(b.sub||[]).length?Math.round(b.min/(b.sub||[]).length):0;
   return (b.sub||[]).map(s=>{const x=byId(s.id);return x?{t:s.lab+': '+x.n+(per?' ('+per+' min)':''),c:x.p}:null}).filter(Boolean)}
 function sheetTag(p){const f=(p.focus||[]).map(k=>SK[k]&&SK[k][1]).filter(Boolean).slice(0,2);return f.length?'Focus: '+f.join(' & '):phaseOf(p.phase)[1]}
-function sheetHTML(plan){
+function sheetEditor(plan,b,i,n,t){const d=byId(b.id),e=edDrill(b),saved=Object.keys(myEd(d.id)).length;
+  return `<article class="sd sd-editing noprint"><h3><span class="sd-n">${n}.</span> Editing <small>(${t}${b.min} min)</small></h3><div class="bedit">
+   ${d.x?`<label class="f small">Name<input type="text" data-blabel="${i}" value="${esc(b.label||d.n)}"></label>`:`<label class="f small">Drill name<input type="text" data-bed="${i}:n" value="${esc(e.n)}"></label>`}
+   <label class="f small">Minutes<input type="number" class="bnum" min="1" max="240" data-bmin="${i}" value="${b.min}"></label>
+   ${d.x?'':`<label class="f small">Purpose<textarea data-bed="${i}:p" rows="2">${esc(e.p)}</textarea></label>`}
+   ${d.x||d.ct?'':`<label class="f small">Steps (one per line)<textarea data-bed="${i}:h" rows="${Math.min(8,e.h.length+2)}">${esc(e.h.join('\n'))}</textarea></label>
+   <label class="f small">Coach it: cues (one per line)<textarea data-bed="${i}:cu" rows="${Math.min(6,e.cu.length+1)}">${esc(e.cu.join('\n'))}</textarea></label>
+   <label class="f small">Equipment<input type="text" data-bed="${i}:eq" value="${esc(e.eq||'')}"></label>`}
+   ${d.ct?'<p class="small muted">Change the rounds or stations with Change drills.</p>':''}
+   <label class="f small">Notes for this drill (one per line)<textarea data-bnote="${i}" rows="2">${esc(b.note||'')}</textarea></label>
+   <div class="acts"><button class="pri sm" data-act="sedit" data-v="-1">Done</button>${!d.x&&isEdited(b)?`<button class="sm" data-act="edKeep" data-i="${i}">Save as my version for future practices</button>`:''}${!d.x&&(isEdited(b)||saved)?`<button class="sm" data-act="edReset" data-i="${i}">Reset to original</button>`:''}</div></div></article>`}
+function sheetHTML(plan,editable){
   const pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,b)=>s+b.min,0)+preMin;
   const Q=QUOTES[qIndex(plan)],names=(plan.present||[]).filter(n=>S.set.roster.includes(n)),AI=AGEINFO(plan.age);
   let off=preMin,n=0;
-  const cards=plan.blocks.map(b=>{const d=edDrill(b);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=b.min;const sub=subLines(b),nl=noteLines(b.note);
-    return `<article class="sd"><h3><span class="sd-n">${n}.</span> ${esc(blockTitle(b))} <small>(${t}${b.min} min)</small></h3>
+  const cards=plan.blocks.map((b,bi)=>{const d=edDrill(b);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=b.min;const sub=subLines(b),nl=noteLines(b.note);
+    if(editable&&ui.sedit===bi)return sheetEditor(plan,b,bi,n,t);
+    return `<article class="sd${editable?' sd-ed':''}"${editable?` data-act="sedit" data-v="${bi}" tabindex="0" title="Click to edit this drill"`:''}>${editable?'<span class="sd-pen noprint">✎ Edit</span>':''}<h3><span class="sd-n">${n}.</span> ${esc(blockTitle(b))} <small>(${t}${b.min} min)</small></h3>
      ${d.x?'':sub.length?`<ul class="sd-sub">${sub.map(x=>`<li><b>${esc(x.t)}</b>${x.c?` <span>${esc(x.c)}</span>`:''}</li>`).join('')}</ul>`:`<ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}`}
      ${nl.length?(nl.length>1?`<ol class="sd-note">${nl.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="sd-note">${esc(nl[0])}</p>`):''}
      ${d.x||d.ct==='stations'?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`}).join('');
@@ -1032,7 +1045,7 @@ V.sheet=function(){
   const d=ui.date,plan=S.plans[d];
   const bar=`<div class="daybar"><button data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${esc(fmt(d))}</h2><button data-act="day" data-v="1" aria-label="Next day">›</button></div>`;
   if(!plan)return `<section class="card noprint">${bar}<p class="muted">No practice planned for this day.</p><div class="row"><a href="#today"><button class="pri">Plan a practice</button></a></div></section>`;
-  return `<section class="card noprint"><div class="row spread">${bar}<div class="row"><a href="#today"><button>Change drills</button></a><button data-act="quote">New quote</button><button data-act="print">Print</button><button data-act="sheetFile">Download to print</button><button class="pri" data-act="word">Download for Word</button></div></div></section><div class="sheet-wrap">${sheetHTML(plan)}</div>`;
+  return `<section class="card noprint"><div class="row spread">${bar}<div class="row"><a href="#today"><button>Change drills</button></a><button data-act="quote">New quote</button><button data-act="print">Print</button><button data-act="sheetFile">Download to print</button><button class="pri" data-act="word">Download for Word</button></div></div><p class="small muted" style="margin:8px 0 0">Click any drill below to edit it. Changes save as you go.</p></section><div class="sheet-wrap">${sheetHTML(plan,true)}</div>`;
 };
 
 /* ----- handouts ----- */
@@ -1106,7 +1119,8 @@ function planText(p){let off=+p.preMin||0;const L=[(S.set.team?S.set.team+' — 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v,p=curPlan(),o=ui.ci;
-  if(a==='day'){ui.date=addDays(ui.date,+v);ui.ci=null;ui.rebuild=false;ui.bopen=null;render();return}
+  if(a==='sedit'){ui.sedit=+v<0?null:+v;render();if(+v>=0){const f=document.querySelector('.sd-editing input,.sd-editing textarea');if(f)f.focus()}return}
+  if(a==='day'){ui.sedit=null;ui.date=addDays(ui.date,+v);ui.ci=null;ui.rebuild=false;ui.bopen=null;render();return}
   if(a.startsWith('ci')&&o){
     if(a==='cienv')o.env=v;else if(a==='ciage')o.age=+v;else if(a==='ciphase')o.phase=v;else if(a==='cist')o.stations=v;else if(a==='cifcat')o.fcat=v;
     else if(a==='cifocus'){const i=o.focus.indexOf(v);if(i>=0)o.focus.splice(i,1);else o.focus.push(v)}else if(a==='ciclear')o.focus=[];
@@ -1192,6 +1206,7 @@ document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.dataset.scat){const [i,j]=t.dataset.scat.split(':').map(Number),s=p.blocks[i].sub[j];s.cat=t.value;const x=pickOne({env:p.env,age:p.age,focus:p.focus},p.date+j,new Set(p.blocks[i].sub.map(z=>z.id)),y=>y.c===s.cat);s.id=x?x.id:'';s.lab=CATN[s.cat].split(' ')[0];savePlan();return}
 });
 document.addEventListener('input',e=>{if(e.target.id!=='dsearch')return;ui.dq=e.target.value;const el=$('#pklist'),p=curPlan();if(el&&p){el.innerHTML=pickerList(p);const f=$('.pk-foot');if(f)f.textContent=pkFoot(p)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const a=e.target.closest&&e.target.closest('article[data-act="sedit"]');if(a&&e.target===a){e.preventDefault();a.click()}});
 document.addEventListener('keydown',e=>{if(e.key!==' '||ui.tab!=='today')return;const li=e.target.closest&&e.target.closest('li[data-blk]');if(!li||e.target!==li)return;e.preventDefault();const i=+li.dataset.blk,p=curPlan();if(p&&swapBlock(p,i)){savePlan();const n=document.querySelector('li[data-blk="'+i+'"]');if(n)n.focus()}});
 /* drag to reorder */
 let bd=null;
