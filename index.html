@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baseball Practice Planner</title>
+<meta name="claude:search" content="A daily baseball practice planner. Pick indoor or outdoor, an age level from 8U to high school, the time of year and skills to focus on, and it builds a timed practice from a drill library sorted by hitting, infield, outfield, pitching, catching, bunting and baserunning. Prints as a coach's practice sheet with field diagrams and makes player handouts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a coach's clipboard, plain and quick to use at the field.
+   IDEA: the dugout lineup card: sticky scoreboard header, practice as a clock-timed run sheet.
+   PICTURE: the plan itself, with field and cage diagrams on each drill.
+   COLOUR and TYPE: navy ink, red stitching accent, chalk-white; Barlow Condensed headings, Barlow body.
+   LAYOUT: tabs Day plan / Handouts; drill picker left, plan right; stacks on phones. */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --ink:#14213d; --muted:#56637b; --line:#d7dde7;
+  --accent:#1f3f8f; --accent-ink:#ffffff; --soft:#e7ecf7; --hi:#c8102e; --hi-ink:#ffffff;
+  --good:#17754b; --good-soft:#dff3e8; --warn:#a85a08; --warn-soft:#fbecd6; --bad:#b3261e; --bad-soft:#fbe3e0;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c1322; --surface:#151e33; --ink:#e7ecf6; --muted:#9ba8c0; --line:#2a3654;
+  --accent:#8fa9ff; --accent-ink:#0c1322; --soft:#1e2a48; --hi:#ff5a6e; --hi-ink:#1a0006;
+  --good:#58c794; --good-soft:#143326; --warn:#f0a65e; --warn-soft:#3a2a14; --bad:#ff8f80; --bad-soft:#3d1a17; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0c1322; --surface:#151e33; --ink:#e7ecf6; --muted:#9ba8c0; --line:#2a3654;
+  --accent:#8fa9ff; --accent-ink:#0c1322; --soft:#1e2a48; --hi:#ff5a6e; --hi-ink:#1a0006;
+  --good:#58c794; --good-soft:#143326; --warn:#f0a65e; --warn-soft:#3a2a14; --bad:#ff8f80; --bad-soft:#3d1a17; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:1.5rem} h2{font-size:1.6rem} h3{font-size:1.3rem}
+p{margin:0} a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:16px;padding-right:16px}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:3px solid var(--hi)}
+.top-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-block:12px 6px}
+.top-row .team{color:var(--muted);font-size:.9rem;min-width:0;flex:1}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{font:600 1.05rem var(--display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:8px 12px;border-bottom:3px solid transparent;white-space:nowrap;margin-bottom:-3px}
+nav.tabs a.on{color:var(--ink);border-color:var(--accent)}
+main{padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eyebrow{font:600 .85rem var(--display);letter-spacing:.06em;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:6px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:.9rem;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;max-width:100%}
+textarea{min-height:60px;resize:vertical;width:100%}
+button{font:600 .92rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.big{font:600 1.15rem var(--display);letter-spacing:.06em;text-transform:uppercase;padding:10px 20px}
+button.ghost{border-color:transparent;background:none;color:var(--accent);padding:7px 6px}
+button.sm{font-size:.82rem;padding:4px 9px;min-height:30px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border-radius:99px;font-weight:500;padding:5px 12px;font-size:.88rem}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.on.g{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.chip.on.w{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.chip.on.b{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.tag{display:inline-block;font:600 .8rem var(--display);letter-spacing:.04em;border-radius:4px;padding:1px 7px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.tag.hi{background:var(--hi);color:var(--hi-ink)} .tag.g{background:var(--good-soft);color:var(--good)} .tag.w{background:var(--warn-soft);color:var(--warn)} .tag.b{background:var(--bad-soft);color:var(--bad)} .tag.n{background:var(--bg);color:var(--muted)}
+.daybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daybar h2{flex:1;min-width:200px}
+.q{display:flex;flex-direction:column;gap:6px}
+.q>b{font-weight:600}
+.hint{font-size:.86rem;color:var(--muted);background:var(--soft);border-radius:6px;padding:6px 10px}
+.hint kbd{font:600 .8rem var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--ink)}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:6px 10px;font-size:.9rem;font-weight:500}
+details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .85rem var(--display);letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+textarea.cell{min-height:0;field-sizing:content;line-height:1.35}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:500;z-index:20;max-width:90vw}
+.bld{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.bld{grid-template-columns:minmax(0,1fr)}}
+.pk-panel{position:sticky;top:96px;max-height:calc(100vh - 110px)}
+@media (max-width:820px){.pk-panel{position:static;max-height:none}}
+.pk-chips{gap:5px}.pk-chips .chip{padding:3px 9px;font-size:.8rem;min-height:28px}
+.pklist{overflow:auto;min-height:120px;max-height:52vh;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px}
+.pk{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.pk.in{border-color:var(--accent)} .pk.off{opacity:.7}
+.pk-add{all:unset;cursor:pointer;padding:7px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-add:hover,.pk-add:focus-visible{background:var(--soft);border-radius:8px}
+.pk-n{font-weight:600;line-height:1.25}
+.pk-m{font-size:.78rem;color:var(--muted)}
+.pk-fav{all:unset;cursor:pointer;font-size:1.15rem;padding:6px 10px;color:var(--muted)}
+.pk-fav.on{color:var(--hi)}
+button.dash{border:2px dashed var(--line);background:transparent;color:var(--accent);font-weight:600;width:100%}
+.bl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.brow{display:grid;grid-template-columns:20px 22px minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 6px;background:var(--surface)}
+.brow:focus{outline:2px solid var(--accent);outline-offset:2px}
+.brow.banned{opacity:.6} .brow.pre{padding:5px 8px 5px 6px;align-items:center}
+.hdl{cursor:grab;touch-action:none;color:var(--muted);font-size:1.1rem;text-align:center;user-select:none;padding-top:4px}
+.bn{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;font-size:.8rem;display:grid;place-items:center;flex:none}
+.bmain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.bname{all:unset;cursor:pointer;font-weight:600;line-height:1.3}
+.bname:hover{color:var(--accent)} .bname:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+.bname.plain{cursor:default}
+.bnum{width:66px}
+.bdet{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
+.bdet-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.bdet-grid>div:first-child{flex:1 1 260px;min-width:0}.bdet-fig{flex:0 1 320px;min-width:200px}
+.bdet-fig svg{width:100%;height:auto;display:block;border-radius:6px}
+.pi{margin:0 0 6px}.pi b{display:block;font:600 .85rem var(--display);letter-spacing:.04em;color:var(--muted)}
+.subrow{gap:6px;flex-wrap:nowrap}.subrow select{flex:1;min-width:0}.slab{width:96px}
+@media (max-width:520px){.subrow{flex-wrap:wrap}}
+.pre-box{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.xbtn{min-width:32px;font-size:1.1rem;line-height:1}
+.brow.drop{box-shadow:0 -3px 0 var(--accent)} .brow.drop-end{box-shadow:0 3px 0 var(--accent)} .brow.dragging{opacity:.45}
+.sheet-wrap{overflow-x:auto}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.hgrid svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+@media (max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.brow.pre{grid-template-columns:20px 22px minmax(0,1fr)}.brow.pre>.row{grid-column:3}}
+.hslot{display:flex;flex-direction:column;gap:4px}
+@media print{header.top,.noprint,#toast{display:none!important}body{background:#fff!important}main{padding:0!important;gap:0!important}.wrap{max-width:none!important;padding:0!important}.sheet{padding:0!important;background:#fff!important}.sheet-wrap{overflow:visible}@page{size:letter;margin:.35in}}
+</style></head><body>
+<header class="top"><div class="wrap">
+  <div class="top-row"><h1>Baseball Practice Planner</h1><span class="team" id="teamname"></span></div>
+  <nav class="tabs" id="tabs"><a href="#today">Day plan</a><a href="#handouts">Handouts</a></nav>
+</div></header>
+<div class="wrap"><main id="view"><p>Loading…</p></main></div>
+<div id="toast" hidden></div>
+<script>{
+/* ---------- reference data ---------- */
+const CATS=[
+ ['warm','Warm-up & arm care'],['throw','Catch play & throwing'],['hit','Hitting'],['bunt','Bunting'],['inf','Infield'],['of','Outfield'],
+ ['pitch','Pitching & PFPs'],['catch','Catching'],['run','Baserunning'],['agil','Speed & agility'],['team','Team defense'],['game','Games & competitions'],['class','Classroom & mental']];
+const CATN=Object.fromEntries(CATS);
+/* skills: key -> [category, label, what we look for (cues for the handout)] */
+const SK={
+ dyn:['warm','Dynamic warm-up',['Every movement through a full range, not rushed.','Heart rate up and a light sweat before a ball comes out.']],
+ armcare:['warm','Arm care & mobility',['Bands and light work before any throwing.','Slow and controlled: feel the back of the shoulder work.','Recovery work after throwing days too.']],
+ grip:['throw','Grip',['Four-seam grip across the horseshoe on every throw.','Find the seams in the glove before the ball comes out.']],
+ armpath:['throw','Arm path & mechanics',['Glove-side elbow points at the target.','Ball comes out of the glove down, back and up.','Finish over the front leg with the throwing hand outside the opposite knee.']],
+ tfeet:['throw','Footwork & crow hop',['Feet in line with the target.','Crow hop moves you toward the target, not up.']],
+ accuracy:['throw','Accuracy',['Pick a target (chest or glove side) on every throw.','Throw through the target, not at it.']],
+ release:['throw','Quick release',['Catch the ball out front, near the throwing shoulder.','Funnel to the middle of the body and get the feet set fast.']],
+ strength:['throw','Arm strength (long toss)',['Stretch it out on a line, then on an arc.','Stay loose; never max effort cold.']],
+ stance:['hit','Stance & setup',['Feet a little wider than shoulders, weight on the balls of the feet.','Eyes level with both eyes on the pitcher.','Knob of the bat over the back foot, hands relaxed.']],
+ load:['hit','Load & timing',['Load early: start as the pitcher separates his hands.','Hands go back as the front side goes forward.','Be on time, not rushed.']],
+ lower:['hit','Lower half',['Drive from the back leg into a firm front side.','Back hip turns toward the pitcher; back heel turns up.','Stay balanced: head stays over the middle of the body.']],
+ ffd:['hit','Front foot down / on time',['Front foot is down before the pitch is halfway to the plate.','Land on the ball of the foot, closed and soft.','Foot down, then decide: swing or take.']],
+ sep:['hit','Hip-shoulder separation',['Hips start to open while the shoulders stay closed.','Feel the stretch across the torso at landing.']],
+ hands:['hit','Hand path & connection',['Knob works to the ball; hands stay inside the ball.','Back elbow slots near the body.','No casting the barrel away from the body.']],
+ contact:['hit','Contact point & bat path',['Inside pitch: contact out front. Outside pitch: let it travel deeper.','Barrel on plane with the pitch early, stays through the zone long.']],
+ ext:['hit','Extension & finish',['Both arms long through contact.','Full finish, balanced, able to hold the pose.']],
+ recog:['hit','Pitch recognition',['Pick up the ball at the release point.','Know fastball vs off-speed by spin and height out of the hand.','Swing at strikes, take balls.']],
+ approach:['hit','Approach & situational hitting',['Know the count, the outs and where the runners are before you step in.','Have a plan: what pitch and what zone you are hunting.','Two strikes: choke up, widen, protect.']],
+ oppo:['hit','Opposite field / whole field',['Let the outside pitch travel and drive it the other way.','Hands inside the ball, barrel through the middle of the field.']],
+ power:['hit','Bat speed & power',['Fast hands, fast hips, balanced finish.','Hit the ball hard in the air on a line.']],
+ sac:['bunt','Sacrifice bunt',['Get the bunt down: give up the out to move the runner.','Bat at the top of the zone; only bunt strikes.','Go down with the legs, not the bat.']],
+ pivot:['bunt','Pivot & bat angle',['Pivot on the balls of both feet, chest to the pitcher.','Barrel above the hands; top hand pinches behind the label.','Angle the bat to the line you want.']],
+ hitbunt:['bunt','Bunting for a hit',['Late show: hide it until the pitcher commits.','Bunt the ball, then run: do not run before contact.','Lefties drag toward first, righties push past the pitcher.']],
+ squeeze:['bunt','Squeeze',['Suicide: bunt whatever is thrown, square late.','Safety: only bunt a strike, runner reads it down.']],
+ push:['bunt','Push bunt & slash',['Push it hard past the pitcher toward second.','Slash: show bunt, pull back, chop it into the ground.']],
+ ready:['inf','Ready position & first step',['Creep into the ready position as the pitch crosses.','Weight forward on the balls of the feet, glove out front.','First step is quick and low.']],
+ glove:['inf','Fielding & glove work',['Glove out front, fingers down, open to the ball.','Field the ball in the middle of the body when you can.','Soft hands: give with the ball.']],
+ fhbh:['inf','Forehand & backhand',['Backhand: glove out front of the left foot, thumb down.','Forehand: open the glove, catch it out front.','Stay low through the catch.']],
+ feet:['inf','Footwork through the ball',['Right-left-field: field the ball off the correct foot.','Work through the ball toward the target.','Feet keep moving into the throw.']],
+ transfer:['inf','Transfer & throw',['Funnel glove to the throwing hand in the middle of the body.','Grip and replace: find four seams fast.']],
+ dp:['inf','Double plays',['Feeder: firm, chest-high throw; flip from short distance.','Pivot man: get to the bag early, receive, clear the runner.']],
+ hops:['inf','Short hops & picks',['Pick the short hop: glove goes forward to the ball.','Read the hop: short hop or big hop, never the in-between hop.']],
+ tags:['inf','Tags',['Straddle the base; let the ball travel to you.','Glove down to the front corner of the base, let the runner slide into it.']],
+ infcomm:['inf','Pop-ups & communication',['Call it three times loud: "Ball, ball, ball."','Fielder moving toward the plate has priority over one moving away.']],
+ cuts:['inf','Cuts & relays',['Arms up, sideways, chest open to the glove side.','Line up between the outfielder and the base.','Catch on the glove side and turn toward the glove side.']],
+ drop:['of','Drop step & first step',['Open the hips with a drop step: right foot back for a ball to your right.','First step is back, not forward, on a ball you cannot read.']],
+ routes:['of','Routes & fly balls',['Run on the balls of the feet so the eyes stay steady.','Glove stays down until the catch.','Get behind the ball when you can and come through it.']],
+ ld:['of','Line drives & reads',['Read the angle off the bat: pop vs line.','Line drive at you: first step back.']],
+ ofgb:['of','Ground balls & do-or-die',['Runners on: charge it, field it outside the glove foot, throw.','No one on: block it, keep it in front.']],
+ ofthrow:['of','Throwing & crow hop',['Crow hop toward the target, four-seam grip.','Throw on a line, low enough to be cut.']],
+ ofcomm:['of','Communication',['Center fielder has priority. Call it early and loud.','Outfielders have priority over infielders coming out.']],
+ hitcut:['of','Hitting the cutoff',['Hit the cutoff at the head.','Throw it through the cutoff, not over it.']],
+ balance:['pitch','Balance & lower half',['Balanced leg lift, head over the back leg.','Lead with the front hip toward the plate.']],
+ stride:['pitch','Stride & front foot landing',['Stride straight toward the plate, land closed.','Front foot down before the arm comes forward.','Firm front leg to stop the body.']],
+ arm:['pitch','Arm action',['Hands separate down and back.','Arm is up when the front foot lands.','Finish over the front leg.']],
+ command:['pitch','Command',['Pick the smallest target you can see.','Same release point every pitch.']],
+ grips:['pitch','Off-speed & grips',['Same arm speed as the fastball.','Change-up before breaking balls; breaking balls only once the body is ready.']],
+ pfp:['pitch','Fielding the position (PFP)',['Finish the pitch ready to field.','On any ball to the right side, break to cover first.','Communicate with the catcher on bunts and pop-ups.']],
+ hold:['pitch','Pickoffs & holding runners',['Vary your looks and hold times.','Slide step when the runner can run.']],
+ cstance:['catch','Stances',['Signal stance: hide the signs, knees in.','Runners on or two strikes: secondary stance, ready to block and throw.']],
+ receive:['catch','Receiving',['Catch the ball out front with a quiet body.','Catch the low strike from underneath; stick it.']],
+ block:['catch','Blocking',['Drop the knees, glove to the ground first.','Chin down, shoulders rounded, angle the ball back to the plate.','Recover and find the ball fast.']],
+ cthrow:['catch','Transfer & throwing',['Quick transfer at the throwing shoulder.','Short, quick feet to the target.']],
+ cfeet:['catch','Footwork to bases',['Clear the hitter on throws to third.','Back pick: step and throw without crossing the plate.']],
+ cpop:['catch','Pop-ups, bunts & plays at the plate',['Pop-up: turn your back to the infield, mask off.','Call the base on bunts. Tag low and in front of the plate.']],
+ h1:['run','Home to first',['Run through the front edge of the bag.','Look at the first base coach after you cross.']],
+ turns:['run','Rounding bases',['Start the turn early, hit the inside corner of the bag.','Find the ball as you round.']],
+ leads:['run','Leads',['Primary lead: two shuffles plus a step you can get back from.','Secondary: two shuffles as the pitch crosses, land on the right foot.']],
+ steal:['run','Steal starts',['Crossover step, stay low, pump the arms.','Go on first movement to the plate.']],
+ reads:['run','Reads & decisions',['Line drive: freeze. Fly ball: halfway or tag. Ground ball: go (or read).','Ball in the dirt: read it off the bounce.']],
+ slide:['run','Sliding',['Start the slide a body length or two from the bag.','Bent-leg slide: tuck one leg under the other, hands up.']],
+ tagup:['run','Tagging up',['Foot on the base, eyes on the catch.','Leave on the catch, not before.']],
+ speed:['agil','Speed',['Low start, big arm drive.','Finish through the line.']],
+ cod:['agil','Change of direction',['Get the hips low before you change direction.','Plant on the outside foot, push off hard.']],
+ buntd:['team','Bunt defense',['Catcher calls the base.','Everyone has a base to cover or a ball to back up.']],
+ relays:['team','Cuts & relays',['Cutoff lines up between the ball and the base.','Catcher or the base being thrown to makes the call: "Cut 2," "Relay," "Let it go."']],
+ firstthird:['team','1st & 3rd defense',['Know the play before the pitch.','Middle infielder covering reads the runner at third.']],
+ pickp:['team','Pickoff plays',['On a sign, not by feel.','Timing count is the same every time.']],
+ rundown:['team','Rundowns',['Run the runner back to the base he came from.','Ball held up, one throw if you can.']],
+ popcomm:['team','Fly ball & pop-up communication',['Call it three times, the other fielder peels off.','Priority: CF, then corner OF, then SS/2B, then 3B/1B, then P/C.']],
+ signs:['team','Signs & situations',['Look at the coach every pitch.','Indicator first, then the sign.']],
+ compete:['game','Competition',['Keep score on everything.','Losers shag, winners pick the next game.']],
+ mental:['class','Mental & game IQ',['Know the situation before the pitch.','Next pitch: let the last one go.']]
+};
+const SKBYCAT=c=>Object.keys(SK).filter(k=>SK[k][0]===c);
+
+/* drill factory
+ D(id, name, category, skills 'a b c', env 'i'|'o'|'b', min age, minutes, purpose, steps 'x|y', cues 'x|y', extra)
+ extra: src (from NEA folder), eq (equipment), dg (diagram), w (hitting: T tee, F flips, B BP/machine, D dry), rp (pre-practice reps), ct (container), q (video search)
+*/
+const LIB=[];
+function D(id,n,c,k,env,a,m,p,h,cu,x){LIB.push(Object.assign({id,n,c,k:k?k.split(' '):[],env,a,m,p,h:h?h.split('|'):[],cu:cu?cu.split('|'):[]},x||{}))}
+const NEA={src:1};
+const nx=o=>Object.assign({src:1},o);
+
+/* ----- warm-up ----- */
+D('stretch','Team Stretch (static + dynamic)','warm','dyn armcare','b',7,10,'Get loose and moving before the first throw.','Static: cross-body shoulder, overhead triceps, hamstrings, quads. Hold 10–12 seconds each side.|Dynamic: jog, high knees, butt kicks, carioca, walking lunge with a twist, A-skips.|Finish with two 60% build-up sprints.','Full range on every stretch.|Light sweat before catch play.',nx({dg:'lines',q:'baseball team dynamic warm up'}));
+D('bands','Band Work (arm care)','warm','armcare','b',9,8,'Strengthen the back of the shoulder before and after throwing.','Bands anchored at chest height.|External rotation, internal rotation, pull-aparts, W\'s and Y\'s: 10–15 reps each.|Slow on the way back.','Elbow stays at 90 degrees on rotations.|Squeeze the shoulder blades.',nx({rp:1,eq:'Resistance bands',dg:'lines',q:'baseball band arm care routine'}));
+D('foamroll','Foam Roll','warm','armcare','i',12,10,'Loosen tight tissue before a long indoor session.','Calves, hamstrings, quads, glutes, upper back, lats.|About 30 seconds on each area.','Slow rolls; stop on a tight spot and breathe.',nx({rp:1,eq:'Foam rollers',dg:'lines',q:'foam rolling routine baseball'}));
+D('medball','Med Ball Drills','warm','dyn power','i',12,10,'Train rotational power for hitting and throwing.','Rotational scoop toss into a wall, both sides.|Shot-put throw from a hitting stance.|Overhead slam.|8 reps each.','Hips lead, arms follow.|Throw it through the wall.',nx({eq:'4–6 lb med balls, a wall',dg:'wall',q:'med ball rotational throws baseball'}));
+D('pvcmob','PVC Pipe Mobility','warm','armcare dyn','i',9,8,'Open up the hips, T-spine and shoulders.','Pipe across the shoulders: trunk rotations, side bends.|Pipe overhead: deep squats and pass-throughs.|10 reps each.','Move slowly through the end range.',nx({rp:1,eq:'PVC pipes (about 4 ft)',dg:'lines',q:'pvc pipe mobility routine baseball'}));
+D('dynamic','Dynamic Warm-Up Lines','warm','dyn','b',7,10,'A fast, structured warm-up in lines that also drills running form.','Lines on the foul line or gym line.|Down and back: high knees, butt kicks, carioca, side shuffle, backpedal, A-skips, B-skips.|Two build-up sprints.','Stay tall, quick feet, big arm swing.',{dg:'lines',q:'baseball dynamic warm up lines'});
+D('jband','J-Band Throwing Prep','warm','armcare','b',12,8,'Prep the shoulder for throwing in about 5 minutes.','Forward fly, reverse fly, biceps curl, triceps extension, 90/90 rotations.|10 reps each, light band.','Controlled tempo; do not swing the band.',{rp:1,eq:'J-bands or tubing',dg:'lines',q:'jaeger band arm care routine'});
+
+/* ----- catch play & throwing ----- */
+D('catchplay','Catch Play Progression','throw','grip armpath accuracy tfeet','b',7,12,'Warm the arm with purpose: grip, form and accuracy every throw.','Start 10 ft apart, then move back.|One knee: arm circles, torso turn, point the elbow, throw.|Standing: step and throw.|Crow hop or long toss to finish.','Four-seam grip every throw.|Catch with two hands; hit your partner\'s chest.',nx({dg:'partners',q:'baseball catch play progression'}));
+D('rotnet','Upper Body Rotations into Net (2-knee & standing)','throw','armpath','i',12,8,'Isolate the upper body and arm path with a weighted ball into a net.','On two knees, throw a weighted ball into the net with a turn of the torso.|Then standing, square to the net, same rotation.|8–10 throws each.','Shoulders turn, elbow leads.|Light balls only; no max-effort throws.',nx({eq:'Weighted balls, net',dg:'net',q:'weighted ball rotation drills into net'}));
+D('pivotpick','Pivot Pickoffs (into net)','throw','armpath tfeet','i',12,6,'Rotation and quick-feet throw into a net.','Start sideways to the net like a pickoff to first.|Jump-turn, land and throw in one motion.|8 throws.','Feet land in line with the net.',nx({eq:'Weighted balls, net',dg:'net',q:'pivot pickoff drill weighted ball'}));
+D('rollins','Roll-Ins (into net)','throw','armpath tfeet','i',12,6,'Build momentum into the throw.','Start a few steps behind the line, walk or shuffle in.|Throw into the net with the momentum.|8 throws.','Move toward the target, then throw.',nx({eq:'Weighted balls, net',dg:'net',q:'roll in throws weighted ball'}));
+D('walkwind','Walking Wind-Ups','throw','armpath tfeet','i',12,6,'Link the lower half to the arm with a walking start.','Walk forward, go into a wind-up and throw into the net.|8 throws.','Rhythm, not effort.',nx({eq:'Weighted balls, net',dg:'net',q:'walking windup throwing drill'}));
+D('catchdeflect','Catch-Deflect-Redirect Series','throw','release accuracy','b',10,8,'Quick hands and fast feet to a new target after the catch.','Partners 30 ft apart.|Upper-body rotations with catch and deflect.|Rock and rotate: catch, deflect, replace the feet.|Ground ball and fly ball starts, then redirect the throw.','Catch it out front and to the throwing side.|Feet turn before the arm.',nx({dg:'partners',q:'baseball quick transfer partner drill'}));
+D('angled','Angled Starts with Catch & Tag','throw','release tags','b',10,6,'Receive throws from an angle and get a quick tag down.','Partner throws from different angles.|Receiver catches and puts a tag down at a cone (the base).','Let the ball travel to the base.',nx({dg:'partners',q:'angled throws catch and tag drill'}));
+D('clockwork','Clockwork Throws (12 to 6)','throw','accuracy','b',9,6,'Accuracy: hit the spot your partner calls.','Partner calls a clock position on their body: 12 (head), 1–2 (glove side up), 3 (glove side), down to 6 (knees).|Thrower hits the number.|10 throws each.','Eyes on the target, throw through it.',nx({dg:'partners',q:'baseball throwing accuracy drill target'}));
+D('cagelong','Cage Long Toss Routine','throw','tfeet release strength','i',11,12,'A full throwing routine that fits in a cage.','Ground ball, 4-step + glove tap.|Ground ball, 2-step.|Relay, 2-step.|Relay, 4-step.|Fly ball tag-up, 2-step.','Feet move you to the target.|Line, not arc, in a cage.',nx({dg:'cage',q:'indoor long toss routine cage baseball'}));
+D('runthrows','3-Station Throws on the Run','throw','release tfeet','o',11,10,'Throwing while moving, like on slow rollers and in-between hops.','Three groups in a triangle.|Receive on the run and throw to the next station.','Throw off the right foot on the run.',nx({dg:'triangle',q:'throwing on the run drill baseball'}));
+D('crosscourt','Diagonal Cross-Court Throws','throw','accuracy strength','i',11,8,'Use the longest line in the gym for long toss.','Partners on opposite corners of the gym.|Throw on a line, then on a slight arc.','Crow hop, finish through the throw.',nx({dg:'gym',q:'indoor gym long toss baseball'}));
+D('aroundhorn','Around the Horn Variations','throw','release accuracy','o',9,8,'Quick catch-and-throw around the bases.','Players at each base. Ball goes C-3-2-1-C, then reverse.|Add: tag at each base, or time the rounds.','Catch it on the throwing side and turn.',nx({dg:'horn',q:'around the horn baseball drill'}));
+D('oftagup','OF Tag-Ups + Around the Horn with Tag','throw','ofthrow tags','o',11,10,'Outfield throws on tag-ups, then the ball goes around with a tag.','OF catches a fly from a coach, throws to a base.|Infielder applies a tag, then it goes around the horn.','OF: crow hop. IF: let the ball travel.',nx({dg:'field',q:'outfield tag up throw drill'}));
+D('longtoss','Long Toss','throw','strength armpath','o',12,15,'Build arm strength and a loose arm.','Back up in 10-ft steps after each throw.|Throw on an arc to max distance, then pull back in on a line.','Stay loose; stop if the arm feels heavy.|Follow your throwing program\'s limits.',{dg:'partners',q:'long toss program baseball'});
+D('fourseam','Four-Seam Grip Race','throw','grip release','b',7,5,'Young players learn to find four seams without looking.','Ball in the glove. On "go," find a four-seam grip and show it.|Then catch, grip and throw.','Find the horseshoe, fingers across.',{rp:1,dg:'partners',q:'four seam grip drill youth baseball'});
+D('quickhands','Quick Hands Contest','throw','release','b',9,5,'Speed up the transfer from glove to hand.','Partners 20 ft apart, throw back and forth as fast as possible for 30 seconds.|Count catches.','Catch near the throwing shoulder.',{dg:'partners',q:'quick hands throwing drill baseball'});
+
+/* ----- hitting: from the folder ----- */
+D('teework','Tee Work (rounds)','hit','','b',7,20,'Mechanics work on the tee. Limit rounds to about 8 swings.','Each round is a drill from the hitting list.|Rest between rounds; reload balls.','Quality swings, not volume.',nx({ct:'rounds',sw:'T',dg:'cage',q:'baseball tee drills'}));
+D('flips','Flips / Front Toss (rounds)','hit','','b',7,20,'Live movement with a controlled feed. Limit rounds to about 6 swings.','Warm-up round, then a drill each round.|Feeder behind a screen.','Be on time; hit it hard on a line.',nx({ct:'rounds',sw:'F',dg:'flips',q:'front toss hitting drills'}));
+D('coachbp','Coach BP / Machine (goal rounds)','hit','approach','b',7,20,'Goal-oriented rounds against a full-speed or coach pitch.','Run the rounds in the notes below.|Rotate hitters each round.','Each round has a goal; know it before you step in.',nx({dg:'bp',q:'batting practice rounds goals'}));
+D('liveab','Live At-Bats','hit','approach recog','b',9,25,'Pitchers and hitters both compete in real counts.','Pitcher throws live to hitters with a catcher.|Start at 1–1 to speed it up.|Track strikeouts, walks and hard-hit balls.','Hitters: have a plan. Pitchers: get ahead.',nx({dg:'bp',q:'live at bats practice baseball'}));
+D('spin','Spin Work (RHP/LHP spin, FB/CB mix)','hit','recog','i',13,15,'See spin and react: fastball and breaking ball mixed.','Machine or pitcher throws a random fastball and curveball mix.|Work against right- and left-handed spin.','Recognize early, stay back on spin.',nx({dg:'bp',q:'hitting breaking ball machine drill'}));
+D('hittrax','HitTrax Situations','hit','approach','i',11,20,'Situational at-bats with feedback on every ball.','Run HitTrax situations, or the rounds below.|Score each round.','Exit velo and launch angle tell the truth.',nx({dg:'bp',q:'hittrax situational hitting'}));
+D('kingcage','King of the Cage','hit','approach compete','b',9,15,'A competition that rewards hard contact.','Hitter stays in as long as he hits the ball hard.|Most consecutive hard-hit balls is king.','Hard contact only; a weak ball is an out.',nx({dg:'bp',q:'king of the cage hitting game'}));
+D('stance','Stance & Setup Check','hit','stance','b',7,5,'A balanced, athletic, repeatable setup.','Each hitter takes a stance. Coach checks feet, knees, hands, eyes.|Partner gives a light push to test balance.','Athletic, not stiff. Both eyes on the pitcher.',nx({w:'TD',dg:'tee',q:'baseball batting stance setup'}));
+D('contactpt','Moving Tee: Contact Points','hit','contact','b',7,8,'Learn where to hit inside, middle and outside pitches.','Inside: tee out front. Middle: even with the front foot. Outside: deeper, near the back of the plate.|Move the tee each round.','Inside: pull. Middle: middle. Outside: oppo.',nx({w:'T',dg:'tee',q:'tee contact points inside middle outside'}));
+D('nostride','No-Stride Swings','hit','lower sep','b',7,8,'Isolate core rotation and the back hip.','Start in the stride position, feet down.|Swing with no stride: point the back hip at the pitcher.','Turn on a stable head.|Back heel up, hip points at the pitcher.',nx({w:'TF',dg:'tee',q:'no stride hitting drill'}));
+D('onehand','One-Hand Drills (top & bottom hand)','hit','hands','b',9,8,'Control the bat with each hand.','Short bat or choked up.|Bottom hand: lead with the knob, finish high.|Top hand: palm up through contact.','Short and direct to the ball.',nx({w:'TF',dg:'tee',eq:'Short bat or one-hand trainer',q:'one hand hitting drill top hand bottom hand'}));
+D('stepload','Step & Load','hit','load ffd','b',7,8,'Timing and rhythm: connect the upper and lower half.','Step, load, then swing on the next count.|Coach calls "step," "load," "swing."','Load early; front foot down before you swing.',nx({w:'TF',dg:'tee',q:'step and load hitting drill'}));
+D('separation','Separation (pause drill)','hit','sep load','b',9,8,'Feel the load, then the stretch between hips and shoulders.','Stride and load, pause at landing for one second, then swing.','Hips start, shoulders stay closed a beat longer.',nx({w:'TF',dg:'tee',q:'hitting separation drill pause'}));
+D('highlow','High/Low Tee','hit','contact','b',9,8,'Alternate heights to feel the zone and different swing paths.','Two tees, one high and one low, or move one tee.|Coach calls "high" or "low" just before the swing.','Match the barrel to the height of the pitch.',nx({w:'T',dg:'tee',q:'driveline high tee hitting drill'}));
+D('hml','High, Middle, Low','hit','contact oppo','b',9,8,'Drive the ball middle and opposite field with power at every height.','Tee at three heights, one round each.|Goal: line drives middle or other way.','Barrel on plane, hit it on a line.',nx({w:'T',dg:'tee',q:'driveline high middle low hitting drill'}));
+D('offopen','Offset Open','hit','lower','b',10,6,'Start open, finish closed: stay balanced with a quiet head.','Start in an open stance, stride closed to a normal landing.|Then swing.','Head stays still as the foot closes.',nx({w:'T',dg:'tee',q:'driveline offset open hitting drill'}));
+D('offclosed','Offset Closed','hit','lower oppo','b',10,6,'Start closed and rotate through: helps hitters who fly open.','Start closed, stride to a normal landing and swing.','Stay closed with the front shoulder.',nx({w:'T',dg:'tee',q:'driveline offset closed hitting drill'}));
+D('walkthru','Walk Throughs','hit','load lower ffd','b',10,8,'Build momentum and rhythm into the swing.','Start a step behind the batter\'s box, walk in and stride, then swing.','Smooth rhythm; land balanced.',nx({w:'TF',dg:'tee',q:'driveline walk through hitting drill'}));
+D('splitgrip','Split Grip','hit','hands ext','b',10,8,'Hand path and extension.','Hands split about 3–4 inches on the handle.|Swing easy; feel the top hand drive through.','Knob to the ball, then extend.',nx({w:'TF',dg:'tee',q:'split grip hitting drill bat path'}));
+D('hookem','Hook \'Em','hit','lower hands','b',12,8,'Lower-body and barrel turn (Driveline drill). Watch the linked video for the exact setup.','Set up per the video.|6–8 swings a round.','Stay balanced; barrel turns around the body.',nx({w:'TF',dg:'tee',q:'driveline hook em hitting drill'}));
+D('stepback','Step Backs','hit','load lower','b',10,8,'Rhythm and weight shift: back foot steps toward the front foot, then stride.','Start in the stance.|Step the back foot toward the front foot, then stride and swing.','Load into the back leg, then go.',nx({w:'TF',dg:'tee',q:'driveline step back hitting drill'}));
+D('kershaw','Kershaw','hit','load lower ffd','b',11,8,'A big, slow leg lift to feel the load into the back hip, like the pitcher\'s delivery.','Lift the front leg high and hold for a beat.|Stride down and swing.','Balance on the back leg; land soft.',nx({w:'TF',dg:'tee',q:'driveline kershaw hitting drill'}));
+D('bigpapi','Big Papi (gather drill)','hit','load','b',11,8,'An exaggerated gather to feel rhythm and loading.','Big gather with the hands and front leg, then stride and swing.','Rhythm first; stay loose.',nx({w:'TF',dg:'tee',q:'big papi gather drill hitting'}));
+D('connball','Connection Ball','hit','hands','b',10,8,'A short, compact swing: arms stay connected to the body.','Ball or small connection ball between the lead forearm and chest.|Swing without dropping the ball before contact.','Turn the body to turn the bat.',nx({w:'TF',dg:'tee',eq:'Connection ball',q:'connection ball hitting drill compact swing'}));
+D('keepfair','Keep It Fair','hit','hands contact','b',11,8,'Hit the inside pitch fair: hands inside, barrel through.','Tee or toss on the inner part of the plate.|Ball has to stay fair down the pull line.','Hands inside the ball, do not roll over.',nx({w:'TF',dg:'tee',q:'driveline keep it fair hitting drill'}));
+D('threeplate','3 Plate Drill','hit','load ffd','b',11,10,'Timing: three plates at different distances change the timing every pitch.','Set three plates at different depths from the feeder.|Coach calls the plate before each pitch; hitter moves and hits.','Adjust the load, not the swing.',nx({w:'FB',dg:'flips',q:'3 plate drill hitting timing'}));
+D('flow','Flow Drill','hit','load','b',11,8,'Keep moving: rhythm into the swing with no dead stop.','Hitter stays in motion (rocking or small gather) as the feed comes.|Swing out of the rhythm.','Never get stuck; stay loose.',nx({w:'TF',dg:'flips',q:'flow drill hitting'}));
+D('pvcprog','PVC Swing Progression','hit','load lower sep','i',9,8,'Dry swings with a PVC pipe to build the movement before a ball.','Stretch to launch position.|Walk to launch position.|Walk to launch with hip rotation.|Tall and fall.|Delayed hands.','Slow first, then speed up.',nx({w:'D',rp:1,dg:'lines',eq:'PVC pipes',q:'pvc hitting drills launch position'}));
+D('halfkneel','Half-Kneeling Soft Toss (top, bottom, both hands)','hit','hands','b',9,8,'Isolate the hands with no lower half.','Kneel on the back knee.|Bottom hand, top hand, then both hands, 6 swings each.','Short to the ball, long through it.',nx({w:'F',dg:'flips',q:'half kneeling soft toss hitting drill'}));
+D('snap','No-Stride Stretch & Snap','hit','lower sep','b',10,8,'Feel the hips fire with the feet set.','Feet set wide, no stride.|Stretch back, then snap the hips and swing.','Hips lead, hands follow.',nx({w:'F',dg:'flips',q:'no stride hitting drill hips'}));
+D('rapidfire','Rapid-Fire Soft Toss','hit','hands power','b',10,5,'Fast hands and conditioning.','Feeder tosses one ball after another quickly.|8–10 swings, then rest.','Reset the hands fast; stay balanced.',nx({w:'F',dg:'flips',q:'rapid fire soft toss hitting drill'}));
+D('tallfall','Tall & Fall','hit','load ffd lower','b',10,8,'Load into the back leg, then fall into a controlled stride.','Stand tall on the back leg, front leg lifted.|Fall forward into the stride and swing.','Land soft, swing after the foot is down.',nx({w:'TF',dg:'tee',q:'tall and fall hitting drill'}));
+D('knobknee','Knob-to-Knee','hit','hands','b',10,6,'Hand-path cue from the 3-station blend: the knob works down and inside to the ball.','Slow swings, then a tee.|Watch the video for the exact setup.','Knob leads; barrel stays behind the hands.',nx({w:'TD',dg:'tee',q:'knob to the ball hitting drill'}));
+D('jumpback','Jump Back','hit','load lower','b',10,6,'Rhythm drill from the 3-station blend: hop into the stance and swing.','Hop back into a balanced stance as the toss starts.|Swing out of the rhythm.','Land balanced, then go.',nx({w:'F',dg:'flips',q:'jump back hitting drill'}));
+D('splitcage','Split Cage Front Short Toss','hit','recog contact power','b',11,15,'Front toss variations in a split cage.','Angled at RH/LH hitters.|Overload/underload bat.|Overload/underload ball.|Location in/out, then up/down.','One goal per round.',nx({w:'F',dg:'flips',q:'front toss short toss variations'}));
+D('highshort','High Pitch with Short Bat','hit','hands contact','b',11,6,'Stay on top of the high pitch with a short, direct path.','Tee at the top of the zone.|Short bat, 6–8 swings.','Hands above the ball, line drives.',nx({w:'TF',dg:'tee',eq:'Short bat',q:'high tee short bat drill'}));
+D('launchpos','Launch Position Round','hit','load','b',10,6,'Start from launch position and swing.','Stride and load, hold at launch.|Swing from there, 6–8 swings.','Hands back, front foot down, then go.',nx({w:'T',dg:'tee',q:'launch position hitting drill'}));
+D('hit4s','Pitch Selection: Hit 4s, Leave 2s','hit','recog approach','b',11,8,'See the ball and decide: swing only at the right pitch.','Feeder marks balls with a 2 or a 4 (or two colors).|Round 1: hit the 4s, take the 2s. Round 2: flip it.','Decide early; take with conviction.',nx({w:'F',dg:'flips',eq:'Marked balls',q:'pitch recognition drill marked balls'}));
+/* ----- hitting: added ----- */
+D('ffdtoss','Foot Down Early (heel plant timing)','hit','ffd load','b',8,8,'Get the front foot down on time so the hitter can decide and swing.','Coach flips or throws BP. Hitter must have the front heel down before the ball is halfway.|Coach calls "late!" on any late foot.|Progress to firm BP.','Down early, then decide.|Start the load as the pitcher\'s hands break.',{w:'FB',dg:'flips',q:'front foot down early hitting drill'});
+D('toetap','Toe-Tap Rhythm','hit','ffd load','b',9,6,'A small toe tap to simplify timing for hitters who are late.','Tap the front toe back as the pitcher separates his hands.|Stride and land as the arm comes forward.','Small and early.',{w:'TFB',dg:'flips',q:'toe tap timing hitting'});
+D('board','Balance Board Stride (2x4)','hit','lower stride','b',10,8,'Keep the stride direct and the weight balanced.','Stand with both feet on a 2x4 laid toward the pitcher.|Stride along the board and swing off a tee.','Do not fall off the board; stride straight.',{w:'T',dg:'tee',eq:'2x4 board',q:'2x4 balance hitting drill'});
+D('backhip','Bucket Behind the Back Hip','hit','lower','b',9,8,'Stop the back hip from sliding forward; rotate instead.','Bucket or chair just behind the back hip.|Swing; the back hip turns away from the bucket, never back into it.','Turn the hip, do not slide it.',{w:'TF',dg:'tee',eq:'Bucket or chair',q:'back hip rotation hitting drill'});
+D('hipturns','Bat-Behind-the-Back Hip Turns','hit','lower sep','i',8,5,'Teach the lower half to rotate with no swing.','Bat across the lower back, held in the elbows.|Stride and rotate until the bat points at the pitcher.|10 turns.','Back heel up, belt buckle to the pitcher.',{w:'D',rp:1,dg:'lines',q:'hip rotation drill bat behind back'});
+D('fence','Fence Drill','hit','hands','b',11,6,'Keep the hands inside the ball.','Stand a bat length from a fence or net, then a little closer.|Swing without touching it.','Knob leads, barrel stays tight.',{w:'D',dg:'net',q:'fence drill hitting hands inside'});
+D('blocker','Blocker Tee (inside, outside or foot blocker)','hit','hands lower','b',11,8,'An obstacle forces the correct path or stride.','Inside blocker: keeps the hands inside.|Outside blocker: stops casting.|Foot blocker: keeps the stride closed and direct.','Use one blocker at a time.',{w:'T',dg:'tee',eq:'Pool noodle or obstacle',q:'tee drill obstacle hitting'});
+D('freeze','Freeze at Contact','hit','ext contact','b',8,6,'Check the contact position.','Swing into the tee and freeze at contact.|Check: back heel up, front leg firm, palm up/palm down, head on the ball.','Hold it for two seconds.',{w:'T',dg:'tee',q:'freeze at contact hitting drill'});
+D('deeptee','Deep Tee / Out-Front Tee','hit','oppo contact','b',10,8,'Let the outside pitch travel; drive it the other way.','Tee on the outer third, set deep.|Hit line drives to the opposite field.','Hands inside; barrel to the middle of the field.',{w:'T',dg:'tee',q:'deep tee opposite field drill'});
+D('colortoss','Color Ball Recognition','hit','recog','b',8,8,'Pick up the ball early and decide fast.','Feeder holds two colors of balls and tosses one.|Coach calls a color to swing at; take the other.','See it early, decide early.',{w:'F',dg:'flips',eq:'Two colors of balls',q:'colored ball pitch recognition drill'});
+D('twoball','Two-Ball Toss','hit','recog hands','b',10,6,'Quick decisions: two balls tossed, coach calls which one.','Feeder tosses two balls (different colors) at once.|Coach calls "top" or "bottom" (or a color) as they are tossed.','Quick hands; stay balanced.',{w:'F',dg:'flips',q:'two ball toss hitting drill'});
+D('wiffleg','Golf Wiffle Ball Machine','hit','recog contact','i',12,15,'Small, fast, moving balls sharpen hand-eye and recognition indoors.','Pitching machine with golf-size wiffle balls.|Rounds of 8; move the machine closer to speed it up.','Square it up; see the spin.',{w:'B',dg:'bp',eq:'Wiffle-ball machine',q:'golf wiffle ball machine hitting'});
+D('twostrike','Two-Strike Battle Round','hit','approach','b',10,10,'Compete with two strikes: shorten up and put it in play.','Every pitch is a two-strike count.|Hitter scores on any ball in play hard; loses the round on a swing and miss.','Choke up, widen, protect the plate.',{w:'B',dg:'bp',q:'two strike approach drill'});
+D('sitbp','Situational BP','hit','approach oppo','o',11,20,'Hit to the situation: move runners and score them.','Coach calls the situation each pitch: runner on 2nd nobody out, runner on 3rd less than 2 outs, hit and run.|Runners on the bases react live.','Right side with a runner on 2nd.|Fly ball or ground ball to the middle with a runner on 3rd.',{w:'B',dg:'field',q:'situational batting practice'});
+D('mbhit','Med Ball Hitter Throws','hit','power lower','i',12,8,'Train the hips to fire for bat speed.','From the stance, load and throw a med ball into the wall like a swing.|8 reps each side.','Back hip leads.',{w:'D',dg:'wall',eq:'Med balls',q:'med ball hitter throws'});
+D('overunder','Overload/Underload Bat Swings','hit','power','b',13,8,'Bat-speed training.','Alternating rounds with a heavy bat, a light bat and a game bat.|5 swings each, max intent.','Stop when bat speed drops.',{w:'TF',dg:'tee',eq:'Heavy and light bats',q:'overload underload bat training'});
+D('quickstep','Short Toss Overhand (25–30 ft)','hit','recog load','b',11,10,'Overhand short toss gives a real release point and angle.','Feeder behind a screen 25–30 ft away, throws overhand firm.|Rounds of 6.','Time the release; foot down on time.',{w:'B',dg:'bp',q:'overhand short toss hitting'});
+
+/* ----- bunting ----- */
+D('buntpos','Pivot vs Square Bunt Stance','bunt','pivot sac','b',7,6,'Get into a good bunting position in time.','Show both: square and pivot.|Coach throws or flips; player gets into position and catches the ball with the bat.','Pivot: turn on the balls of the feet, chest to the pitcher.|Bat at the top of the zone.',{dg:'bunt',q:'pivot vs square around bunting'});
+D('catchbat','Catch It with the Bat','bunt','pivot sac','b',7,6,'Soft hands and a dead ball.','Top hand pinches the bat behind the label.|Feeder tosses; bunter "catches" the ball with the barrel so it dies.','Barrel above the hands.|Go down with the legs.',{dg:'bunt',q:'bunting drill catch the ball with the bat'});
+D('buntzones','Bunt Zones Game','bunt','sac pivot compete','b',8,10,'Placement: get the bunt to the right lane.','Cones or hoops 15–20 ft up the first and third base lines.|Coach calls "1st" or "3rd" before the pitch.|Points for each zone; zero in front of home.','Angle the bat, not the body.',{dg:'bunt',q:'bunting game cones'});
+D('buntbp','Bunt Rounds in BP (bunt 1B, bunt 3B)','bunt','sac','b',8,5,'From the practice plans: bunt rounds built into BP.','Round example: 2 bunts to 1B, then 4 swings.|1 bunt to 3B, then 4 swings.','Get it down before you swing.',nx({dg:'bp',q:'bunting during batting practice'}));
+D('drag','Drag & Push Bunts','bunt','hitbunt push','b',11,10,'Bunting for a hit.','Lefties: drag toward first, leaving the box.|Righties: push past the pitcher toward second.|Bunt off flips, then live.','Late show; bunt then run.',{dg:'bunt',q:'drag bunt for a hit drill'});
+D('squeeze','Safety & Suicide Squeeze','bunt','squeeze','o',11,10,'Score the runner from third with the bunt.','Runner at third, bunter at the plate.|Suicide: runner goes on release; bunter squares late and bunts anything.|Safety: bunter bunts strikes; runner reads it down.','Suicide: bunt it no matter what.',{dg:'field',q:'squeeze play drill'});
+D('slash','Fake Bunt & Slash','bunt','push','b',12,8,'Pull the corners in, then hit.','Show bunt early.|As the pitcher releases, pull the bat back and chop or line it past the charging fielders.','Short swing; ground ball.',{dg:'bunt',q:'fake bunt slash drill'});
+D('buntmach','Bunting off the Machine','bunt','sac pivot','i',9,10,'High-rep bunting at game speed indoors.','Machine at game speed. Rounds of 5 bunts.|Alternate 1B and 3B lines.','See it into the bat.',{dg:'bp',q:'bunting pitching machine'});
+
+/* ----- infield: from the folder ----- */
+D('2kdbare','2KD Barehand Rolls (regular, forehand, backhand)','inf','glove fhbh','b',7,5,'Hands only: soft hands and the right glove angle, from two knees.','On two knees, partner rolls from 10–15 ft.|Regular, forehand, backhand. 10 each.','Hands out front, give with the ball.',nx({rp:1,dg:'partners',q:'two knee fielding drills infield'}));
+D('2kdskips','2KD Glove-On Skips (regular, forehand, backhand)','inf','glove fhbh hops','b',7,5,'Glove work on short hops from two knees.','Partner skips the ball off the floor.|Regular, forehand, backhand. 10 each.','Glove goes forward to the hop.',nx({rp:1,dg:'partners',q:'two knee short hop drill'}));
+D('2kdpick','2KD Pick & Tags','inf','hops tags','b',8,5,'Short-hop picks and quick tags from two knees.','Partner throws short hops; pick it and put a tag down.','Pick forward; tag low.',nx({rp:1,dg:'partners',q:'two knee pick drill infield'}));
+D('2kdflip','2KD Transfer + Flip','inf','transfer dp','b',8,5,'A quick transfer and an accurate flip.','Field a roll on two knees, transfer, flip to the partner.','Show the ball on the flip.',nx({rp:1,dg:'partners',q:'transfer and flip drill infield'}));
+D('standskips','Standing Skips (regular, forehand, backhand, picks)','inf','glove fhbh hops','b',8,8,'Glove work standing, with footwork.','Partner skips the ball from 15 ft.|Regular, forehand, backhand, picks.','Low, wide base; glove out front.',nx({dg:'partners',q:'infield short hop drill standing'}));
+D('fungofeet','Fungos with Proper Footwork','inf','feet glove','b',9,12,'Field the ball on the correct foot as much as possible.','Coach hits fungos to each position.|Players work through the ball and throw (or not, indoors).','Right-left-field; through the ball to the target.',nx({dg:'fungo',q:'infield fungo footwork'}));
+D('runthru','Run-Through Footwork','inf','feet transfer','b',9,8,'Fielding the slow roller on the run and footwork around the base.','Coach rolls slow rollers.|Field off the correct foot, throw on the run.|Show where the feet go on the base.','Field it off the glove foot, throw off the right foot (RHT).',nx({dg:'fungo',q:'slow roller footwork drill infield'}));
+D('dpfeet','Double Play Footwork (all positions)','inf','dp','b',10,12,'Every infielder knows the footwork at second and first.','SS: drag foot, across, step back.|2B: across, step back, or inside.|1B: stretch.|Walk through, then live.','Get to the bag early; receive, then clear.',nx({dg:'dp',q:'double play footwork second base shortstop'}));
+D('linecut','Lining Up Cuts','inf','cuts','b',10,8,'Line up between the outfielder and the target base.','Coach throws from the OF spot.|Cutoff lines up; coach or catcher calls "cut" or "let it go."','Arms up, sideways, glove-side catch.',nx({dg:'cuts',q:'lining up cutoff relay drill'}));
+D('fullinf','Full Infield Fungo','inf','feet transfer dp infcomm','o',9,20,'The full outdoor infield routine.','Throws to home.|Throws to first.|Double plays.|Deep (grass) throws to first.|Run-through throws to first.|Pop-up communication.','Game tempo; every throw on the chest.',nx({dg:'fungo',q:'infield outfield pregame fungo routine'}));
+D('bucket','INF Bucket Drill (no throw)','inf','glove feet','b',9,10,'High volume ground balls at your position, no throw.','Coach hits or rolls; fielder drops the ball in a bucket.|10–15 balls each.','Every ball with good footwork.',nx({dg:'fungo',eq:'Buckets',q:'infield bucket drill ground balls'}));
+D('shuffle','Partner Shuffle Ground Balls','inf','glove ready','i',8,6,'Quick feet and glove work in a hallway.','Partners shuffle down the hallway together rolling balls back and forth.','Stay low; field out front.',nx({rp:1,dg:'partners',q:'partner shuffle ground balls'}));
+D('rollfollow','Straight-Line Roll & Follow','inf','glove feet','i',8,6,'Field, toss back and follow the throw.','Lines facing each other. Roll, field, roll back and follow to the back of the other line.','Field through the ball.',nx({rp:1,dg:'lines',q:'roll and follow infield drill'}));
+D('sideline','Sideline Ground Balls','inf','fhbh','i',9,6,'Lateral range on forehands and backhands.','Fielder on a gym line. Coach rolls left and right.|Field and throw back.','Push off, stay low.',nx({rp:1,dg:'lines',q:'lateral range ground ball drill'}));
+D('fourcorners','4-Corners Routine','inf','feet transfer release','b',9,10,'Field, flip and follow in a square.','Four lines at four corners.|GB to the left and follow. GB to the right and follow. Add flips, then throws.','Feet first; throw to the chest.',nx({dg:'square',q:'four corners infield drill'}));
+D('droppick','Drop & Pick','inf','glove','b',8,5,'Partner drops a ball; fielder picks it quickly.','Partner holds a ball at shoulder height and drops it.|Fielder reacts and picks it before the second bounce.','Quick first step.',nx({rp:1,dg:'partners',q:'drop and pick reaction drill'}));
+D('flatroll','Flat Roll Series (2-knees & standing)','inf','glove','b',7,6,'Basic glove position on flat rolls.','Two knees, then standing: regular, forehand, backhand.','Open glove; fingers down.',nx({rp:1,dg:'partners',q:'flat roll fielding drill'}));
+D('shorthop','Short-Hop Series (2-knees & standing)','inf','hops','b',8,6,'Pick the short hop forward.','Two knees, then standing. Partner throws short hops.','Glove forward, not back.',nx({rp:1,dg:'partners',q:'short hop drill infield'}));
+D('quickrel','Quick Release Series (2-knees & standing)','inf','transfer release','b',9,6,'Fast exchange from glove to hand.','Catch and transfer as fast as possible.|Count clean transfers in 30 seconds.','Glove to the throwing shoulder.',nx({rp:1,dg:'partners',q:'quick release transfer drill infield'}));
+D('chair','Around the Chair Directional Footwork','inf','feet','i',9,6,'Footwork around an obstacle to field and set the feet.','Chair or cone in front.|Field to the left and right of it, set the feet to throw.','Round the ball; feet to the target.',nx({dg:'square',q:'directional footwork fielding drill'}));
+D('fbshort','Forehand/Backhand Underhand Short-Hops','inf','fhbh hops','b',9,6,'Short hops to the forehand and backhand.','Partner underhands short hops to each side.','Stay low; read the hop.',nx({dg:'partners',q:'forehand backhand short hop drill'}));
+D('middleman','Middle Man Drill','inf','transfer release','b',9,8,'Three in a line: middle man catches, turns and throws.','Lines of three.|Middle player catches from one end, turns glove side and throws to the other.','Turn to the glove side.',nx({dg:'lines',q:'middle man relay drill baseball'}));
+D('1bseries','1B Series: GB, Stretch & Catch, Stretch & Scoop','inf','glove hops','b',9,10,'First base: ground balls, receiving throws, and picks.','Ground balls at first.|Stretch and catch: find the bag, stretch late.|Stretch and scoop on throws in the dirt.','Find the bag first, then stretch to the ball.',nx({dg:'field',q:'first base footwork stretch scoop drill'}));
+D('mifseries','Middle Infield Series: GB, DP, Cover & Tag','inf','glove dp tags','b',9,10,'Middle infielders: ground balls, double plays, covering and tagging.','Ground balls at SS/2B.|DP feeds and turns.|Cover second on steals and tag.','Straddle the bag; let it travel.',nx({dg:'dp',q:'middle infield drills cover and tag'}));
+D('3bseries','3B Series: GB, Cover & Tag','inf','glove tags','b',10,8,'Third base: hard-hit balls, slow rollers, covering on steals.','Hard ground balls at 3B.|Slow rollers barehand.|Cover third and tag.','Quick hands; stay down.',nx({dg:'field',q:'third base drills'}));
+D('knockout','Ground Balls with Knockout','game','glove compete','b',7,15,'From the January plans: players love it. An error knocks you out.','Coach or machine hits ground balls.|Any error, you are out. Last player standing wins.','Play it like a real ground ball.',nx({dg:'fungo',q:'knockout infield game'}));
+/* ----- infield: added ----- */
+D('readypos','Pre-Pitch Creep & Ready Position','inf','ready','b',7,5,'Be moving and ready as the pitch crosses the plate.','Coach mimes a pitch; fielders creep two steps and land in the ready position.|Coach points a direction; fielders take a first step.','Land as the ball crosses the plate.',{rp:1,dg:'field',q:'infield ready position pre pitch'});
+D('wallball','Short-Hop Wall Ball','inf','hops glove','i',9,8,'High reps on short hops indoors.','Throw a rubber or tennis ball off a wall, field the short hop.|30 seconds per set.','Glove forward; stay low.',{rp:1,dg:'wall',eq:'Wall, rubber balls',q:'wall ball fielding drill'});
+D('slowroller','Slow Roller Barehand','inf','feet transfer','b',10,8,'Charge, barehand and throw on the run.','Coach rolls slow; fielder charges, barehands off the left foot and throws off the right.','Do not barehand a moving ball unless it is slowing down.',{dg:'fungo',q:'slow roller barehand drill'});
+D('tagdrill','Tag Drill at Second & Third','inf','tags','b',9,8,'Clean, quick tags.','Coach throws from the outfield or catcher spot.|Fielder straddles the base and tags a runner (or cone).','Glove down, let the runner slide into it.',{dg:'field',q:'infield tag drill baseball'});
+D('feetline','Right-Left-Field Line Footwork','inf','feet','i',7,5,'Learn the basic fielding rhythm.','On a gym line, step right-left-field, then crow hop and fake throw.|10 reps; add a roll.','Glove foot slightly ahead.',{rp:1,dg:'lines',q:'right left field footwork drill'});
+
+/* ----- outfield: from the folder ----- */
+D('ofgbrun','GB Run Through','of','ofgb','b',9,8,'Charging the ball do-or-die.','Coach rolls ground balls; OF charges, fields outside the glove foot on the run and throws.','Field it off the glove foot, crow hop, throw.',nx({dg:'of',q:'outfield do or die ground ball drill'}));
+D('popline','Pop vs Line 2KD Partner Drill','of','ld routes','b',9,6,'Read the angle: pop-up or line drive.','On two knees, partner throws pops and liners.|Catch it out front; call it early.','Read the angle off the hand.',nx({rp:1,dg:'partners',q:'outfield partner reading drill'}));
+D('drop45roll','45° Drop Steps with Roll (hard turn, spin)','of','drop routes','b',9,8,'Open the hips and go get it.','Coach points; player drop-steps at 45 degrees.|Coach rolls the ball; player runs it down.|Hard turn or spin turn on a ball over the other shoulder.','Drop step, crossover, run.',nx({dg:'of',q:'outfield drop step drill'}));
+D('drop45pop','45° Drop Steps with Pop (run through, hard turn, spin)','of','drop routes','b',10,8,'Drop step and catch a fly over the shoulder.','Coach points, player drop-steps.|Coach throws a fly; run through it, or hard turn or spin.','Run on the balls of the feet; glove late.',nx({dg:'of',q:'outfield over the shoulder drop step drill'}));
+D('hardin','Hard In Underhand','of','ld routes','b',9,6,'Charge the sinking liner.','Coach underhands short; OF charges and catches below the waist.','Thumbs out below the waist.',nx({dg:'of',q:'outfield charge line drive drill'}));
+D('hardindrop','Hard In Underhand, Hard Drop Step','of','drop ld','b',10,6,'Come in, then go back: quick change of direction.','Charge in for the underhand, then drop step for a ball over the head.','Stay balanced; quick turn.',nx({dg:'of',q:'outfield in and back drill'}));
+D('twoturn','2 Turn Drill','of','drop routes','b',11,8,'Turn twice and keep the eyes on the ball.','OF runs back; coach points to switch shoulders.|Turn, then turn back, then catch.','Snap the head first, then the body.',nx({dg:'of',q:'outfield two turn drill'}));
+D('threeturn','3 Turn Drill','of','drop routes','b',12,8,'Three turns on a deep ball.','Same as 2 turn, with a third switch.','Head turns first.',nx({dg:'of',q:'outfield three turn drill'}));
+D('fungogb','Fungo GB → Throw','of','ofgb ofthrow','o',9,10,'Fungo ground balls with a throw to a base.','Coach hits ground balls; OF fields and throws to the cut or base.','Crow hop through the ball.',nx({dg:'of',q:'outfield fungo ground ball throw'}));
+D('fungold','Fungo LD/Pop → Throw','of','routes ld ofthrow','o',9,10,'Fly balls and liners with a throw.','Coach hits liners and pops; OF catches and throws to the cut or base.','Catch on the throwing side, crow hop.',nx({dg:'of',q:'outfield fly ball fungo throw'}));
+D('ofline','Line Drill (over the shoulder)','of','routes drop','b',9,10,'High-rep over-the-shoulder catches.','OF in a line. Player runs a route; coach throws over the shoulder.|Catch and return to the line.','Run, then find the ball.',nx({dg:'of',q:'outfield line drill over the shoulder'}));
+D('flycomm','Fly Ball Communication','team','popcomm ofcomm infcomm','b',8,10,'Who takes it, who gets out of the way.','Two or three fielders; coach throws or hits between them.|Call it three times; the other peels off.','CF has priority. OF over IF.',nx({dg:'flycomm',q:'fly ball communication drill'}));
+D('ofcuts','Line Up Cuts to Bags','of','hitcut ofthrow','b',10,8,'Hit the cutoff and throw through him.','OF fields and throws to the cutoff, who is lined up to a base.','Throw at the cutoff\'s head.',nx({dg:'cuts',q:'outfield hit the cutoff drill'}));
+D('doordie','Do-or-Die vs Regular Throws','of','ofgb ofthrow','o',11,10,'When to charge and throw, when to play it safe.','Coach calls the situation (runner on 2nd, tying run, etc.).|OF decides: do-or-die or keep it in front.','Know the runner and the score before the pitch.',nx({dg:'of',q:'outfield do or die throw'}));
+D('ofpops','OF Pop-ups & Ground Balls (no throw)','of','routes ofgb','b',9,10,'In-season volume: fly balls and grounders, no throw.','Coach hits or throws; OF catches and drops the ball in a bucket.','Every ball like a game ball.',nx({dg:'of',q:'outfield fly ball drill'}));
+/* ----- outfield: added ----- */
+D('tennisfly','Tennis Racket Fly Balls','of','routes drop','b',8,10,'Lots of fly balls fast; works in a gym too.','Coach hits tennis balls with a racket.|OF works routes and drop steps.','Glove up late.',{dg:'of',eq:'Tennis racket, tennis balls',q:'tennis racket fly ball drill'});
+D('crowhop','Crow Hop Footwork','of','ofthrow tfeet','b',8,6,'A strong, direct crow hop.','On a line: catch, crow hop, throw to a partner or net.','Hop toward the target, not up.',{rp:1,dg:'partners',q:'outfield crow hop drill'});
+D('wallwork','Find the Fence','of','routes','o',12,8,'Know where the fence is without looking.','OF starts 20 ft off the fence. Coach throws high toward it.|Feel for the fence with the free hand, then catch.','Get to the fence, then find the ball.',{dg:'of',q:'outfield fence drill'});
+D('sunball','Sun Ball Drill','of','routes','o',12,6,'Use the glove to block the sun and track the ball.','Face the sun, coach throws high.|Use the glove to shade the eyes, find the ball and catch.','Glove up early only to block the sun.',{dg:'of',q:'catching fly balls in the sun drill'});
+
+/* ----- pitching & PFPs ----- */
+D('pfp341','3/4–1 Flip/Throw','pitch','pfp','b',9,8,'1B or 2B fields and feeds the pitcher covering first.','Pitcher delivers, breaks to cover first on any ball to the right side.|1B (3-1) or 2B (4-1) fields and flips or throws.|Pitcher runs to the line, then up it, takes the bag with the right foot.','Pitcher: break on every ball to the right side.|Feeder: lead the pitcher.',nx({dg:'pfp31',q:'pitcher covering first 3-1 drill'}));
+D('pfp13','1–3 Flip/Throw','pitch','pfp','b',9,8,'Pitcher fields and throws or flips to first.','Comebacker or roller to the mound. Field it, set the feet, throw to first.|Close to the bag: underhand flip.','Set the feet before you throw.',nx({dg:'pfp',q:'pitcher fielding throw to first drill'}));
+D('pfp3b','3B vs Pitcher (cover third)','pitch','pfp buntd','b',11,8,'Who fields the bunt and who covers third.','Bunt down the third-base line. 3B calls it or goes back to cover.|Catcher calls the base.','3B: if the pitcher can field it, get back to third.',nx({dg:'bunt3',q:'third baseman pitcher bunt coverage'}));
+D('pfpplate','Flips to the Plate (time vs do-or-die)','pitch','pfp','b',11,8,'Get the ball home on a squeeze or dribbler.','Roll to the pitcher with a runner from third.|Close: glove flip or underhand. Farther: set and throw.','Show the ball early to the catcher.',nx({dg:'pfp',q:'pitcher flip to home drill'}));
+D('pfp2or3','When to Throw to 2nd or 3rd','pitch','pfp','b',11,8,'Decide fast: lead runner or sure out at first.','Runners on; coach rolls bunts and comebackers.|Catcher calls the base; pitcher reads and throws.','Listen to the catcher.',nx({dg:'pfp',q:'pitcher fielding bunts which base'}));
+D('pfpbunt','Bunt Coverages','team','buntd pfp','b',9,15,'Every player has a job on the bunt.','Runner on 1st. Runner on 2nd. Runners on 1st and 2nd.|Walk through, then live bunts.','Catcher calls the base.',nx({dg:'bunt',q:'bunt coverage defense baseball'}));
+D('pfppop','Pop-up Communication to Catcher','pitch','pfp cpop popcomm','b',10,6,'Pitcher helps on pop-ups near the plate.','Coach throws pop-ups near the mound and plate.|Pitcher points and calls the fielder; catcher takes priority near the plate.','Pitcher directs, rarely catches.',nx({dg:'pfp',q:'pitcher pop up communication'}));
+D('bullpen','Bullpen with Catcher','pitch','command arm','b',9,15,'Coaches can pull pitchers during stations to throw.','Plan the pitch count and pitches before starting.|Example: 10 fastballs glove side, 10 arm side, change-ups, then up-and-down mix.','Track strikes.|Follow your pitch count and rest days.',nx({dg:'mound',q:'bullpen routine youth pitcher'}));
+D('ninepocket','9 Pocket Challenge','pitch','command','b',10,10,'Command: hit the called pocket.','Strike-zone target with 9 pockets (or a catcher calling 9 spots).|Call a pocket, throw. Count hits out of 20.','Smallest target you can see.',nx({dg:'mound',eq:'9-pocket target',q:'9 pocket pitching target drill'}));
+D('pickoffs','Pickoff Moves','pitch','hold','b',12,10,'Hold runners with a quick move.','RHP: step-off and jump-turn to first; spin move to second.|LHP: legal leg kick to first.','Feet first, arm follows.',nx({dg:'field',q:'pickoff move drill pitchers'}));
+D('balance','Balance Drill (lift & hold)','pitch','balance','b',7,6,'Find balance at the top of the leg lift.','Lift and hold for 3 seconds with the head over the back foot.|Then stride and throw.','Tall posture, quiet head.',{rp:1,dg:'mound',q:'pitching balance drill'});
+D('striderline','Stride Line','pitch','stride','b',8,8,'Stride straight to the plate and land closed.','Line or tape from the rubber to the plate.|Land the front foot just across the line, toes slightly closed.','Front foot down before the arm comes forward.',{dg:'mound',q:'pitching stride line drill'});
+D('towel','Towel Drill','pitch','arm stride','i',10,8,'Full-delivery reps with no ball.','Hold a towel like a ball. Partner holds a glove at stride length plus a bit.|Snap the towel into the glove.','Finish over the front leg.',{rp:1,dg:'mound',eq:'Towels',q:'pitching towel drill'});
+D('rocker','Rocker Drill','pitch','arm','b',9,6,'Rhythm and arm path from a stride position.','Start in the stride position, rock back and forward, then throw.','Hands separate on the rock back.',{dg:'partners',q:'pitching rocker drill'});
+D('oneknee','One-Knee Throws','pitch','arm','b',7,5,'Upper-body arm path with the lower half quiet.','Throwing-side knee down; glove arm points at the target.|Throw 10 to a partner.','Elbow at shoulder height.',{rp:1,dg:'partners',q:'one knee throwing drill pitchers'});
+D('hipfirst','Hip Lead Drill','pitch','balance stride','b',10,8,'Lead with the front hip toward the plate.','From the balance point, push the front hip toward the target before the foot lands.|Throw at 75%.','Hip first, then foot, then arm.',{dg:'mound',q:'hip lead drill pitching'});
+D('flatcmd','Flat-Ground Command Work','pitch','command','b',9,10,'Command without the mound\'s stress.','Catcher at 50–60 ft calls glove side, arm side, down.|Score each pitch.','Finish to the target.',{dg:'partners',q:'flat ground pitching command'});
+D('changeup','Change-Up Grip Progression','pitch','grips','b',11,8,'Learn a change-up before breaking balls.','Circle change or three-finger grip.|Catch play with the grip, then flat ground, then pen.','Same arm speed as the fastball.',{dg:'mound',q:'change up grip youth pitcher'});
+D('breakball','Breaking Ball Introduction','pitch','grips','b',14,8,'Introduce a curveball once the pitcher is physically ready and has fastball/change-up command.','Grip and spin with catch play first.|Flat ground at short distance, then bullpen.','Keep counts low; never max effort.',{dg:'mound',q:'curveball grip introduction'});
+D('slidestep','Slide Step & Hold Times','pitch','hold','b',12,8,'Get the ball to the plate fast with runners on.','Time from first move to the catch (aim for about 1.3 seconds or less on high school fields).|Vary the hold before delivering.','Quick, not rushed.',{dg:'mound',eq:'Stopwatch',q:'slide step pitching drill'});
+D('comeback','Comebacker Reaction','pitch','pfp','b',9,6,'Pitcher finishes ready to field.','Pitcher delivers to a net or catcher; coach hits or throws comebackers.|Field and throw to first or second.','Finish square, glove up.',{dg:'pfp',q:'pitcher comebacker drill'});
+
+/* ----- catching ----- */
+D('cstances','Catcher Stances Overview','catch','cstance','b',8,6,'Signal stance, primary and secondary stance.','Signal stance: knees in, signs hidden.|Secondary: wider, butt up, ready to block and throw.|Switch on the coach\'s call.','Know which stance the situation calls for.',nx({dg:'catcher',q:'catcher stances signal primary secondary'}));
+D('c2kdroll','2KD Rolls & Skips (receiving, arm only)','catch','receive','b',9,6,'Isolate the glove arm.','On two knees, partner rolls and skips balls.|Receive with a quiet glove.','Catch it out front.',nx({rp:1,dg:'catcher',q:'catcher two knee receiving drill'}));
+D('c1kd','1KD / Traditional Rolls & Skips','catch','receive cstance','b',10,6,'Add the body: one knee down or traditional stance.','Same as the 2KD drill, from one knee or a traditional stance.','Quiet body; glove moves.',nx({rp:1,dg:'catcher',q:'catcher one knee down receiving drill'}));
+D('chigh','Attacking the High Pitch','catch','receive','b',11,6,'Catch the high pitch on top and bring it into the zone.','Partner throws high; catcher catches on top of the ball.','Glove works over the top.',nx({dg:'catcher',q:'catcher receiving high pitch drill'}));
+D('clr','Left/Right Receiving','catch','receive','b',10,6,'Catch pitches on both sides without moving the body.','Partner throws to glove side and arm side.|Catch with the thumb under on the arm side.','Stick it; no drift.',nx({dg:'catcher',q:'catcher receiving left right'}));
+D('cloc','Pitch Location Awareness','catch','receive','b',12,6,'Know where the pitch is and present strikes.','Partner throws to the edges; catcher calls the location and holds the catch.','Strike stays a strike.',nx({dg:'catcher',q:'catcher framing location drill'}));
+D('cblock2','2KD Blocking: Drags, Snap Downs, Glove Turns','catch','block','b',9,8,'Blocking hands and glove work from two knees.','Drags: glove drags along the floor.|Snap downs: glove snaps to the ground.|Glove turns: angle to the side ball.','Glove to the ground first.',nx({rp:1,dg:'catcher',q:'catcher blocking two knee drill'}));
+D('cblock1','1KD/Traditional Drags, Snap Downs, Glove Turns','catch','block','b',10,8,'Same blocking pieces from game stances.','Drags, snap downs, glove turns from one knee and traditional stance.','Chin down, shoulders round.',nx({dg:'catcher',q:'catcher blocking drills'}));
+D('cpushpull','1KD Pushes/Pulls','catch','block','b',11,6,'Move laterally from one knee to block.','Push and pull to the side ball from one knee.','Drive the knee to the ball.',nx({dg:'catcher',q:'catcher one knee down blocking lateral'}));
+D('csides','Traditional Stance Side to Side','catch','block','b',11,6,'Lateral blocks from the traditional stance.','Coach throws to each side in the dirt.|Catcher blocks and angles it back.','Get the body in front, angle in.',nx({dg:'catcher',q:'catcher lateral blocking drill'}));
+D('cblockrec','Block & Recover','catch','block cthrow','b',11,8,'Block, find the ball, throw.','Coach throws in the dirt with a runner.|Block, recover, throw to a base.','Recover fast: pop up and throw.',nx({dg:'catcher',q:'catcher block and recover drill'}));
+D('ctransfer','Transfer Progression','catch','cthrow','b',10,6,'Fast exchange at the throwing shoulder.','Catch and transfer on two knees, then standing.','Glove to the throwing shoulder.',nx({rp:1,dg:'catcher',q:'catcher transfer drill'}));
+D('callloc','All Locations Transfer Drill','catch','cthrow','b',11,6,'Transfer from every pitch location.','Partner throws to all locations.|Catcher transfers and shows the throw.','Same transfer from every spot.',nx({dg:'catcher',q:'catcher transfer all locations'}));
+D('c1b','Footwork to 1B (bunt play & back pick)','catch','cfeet','b',11,8,'Throws to first on bunts and back picks.','Bunt play: field, turn and throw inside the line.|Back pick: step and throw from one knee or traditional.','Clear the runner\'s lane.',nx({dg:'catcher',q:'catcher back pick first base footwork'}));
+D('c2b','Footwork to 2B (1KD & traditional)','catch','cfeet cthrow','b',11,8,'Throw-downs to second from both stances.','Receive and throw to second from one knee and traditional stance.|Time pop times.','Short, quick feet.',nx({dg:'catcher',q:'catcher throw to second footwork'}));
+D('c3b','Footwork to 3B (1KD & traditional)','catch','cfeet','b',12,8,'Clear the hitter on throws to third.','Step behind or in front of the hitter depending on the pitch.|Throw to third.','Clear, then throw.',nx({dg:'catcher',q:'catcher throw to third footwork'}));
+D('throwdown','Catcher Throw-Downs (1st, 2nd, 3rd)','catch','cthrow cfeet','o',11,10,'Game-speed throws to all bases.','Pitcher delivers; catcher throws to 1st, 2nd, 3rd.|Infielders cover and tag.','Quick feet, accurate throw.',nx({dg:'field',q:'catcher throw down drill'}));
+D('poptime','Pop Time Evaluation','catch','cthrow','o',12,10,'Measure throws to second.','Time from the catch to the glove at second.|Chart each catcher.','Accuracy first, then speed.',nx({dg:'field',eq:'Stopwatch',q:'catcher pop time'}));
+D('cpopups','Catcher Pop-Ups','catch','cpop','b',10,8,'Turn the back to the infield and find the ball.','Coach tosses high behind the plate.|Mask off, find the ball, turn and catch.','The ball drifts back toward the infield.',{dg:'catcher',q:'catcher pop up drill'});
+D('cplate','Plays at the Plate','catch','cpop','o',11,8,'Receive and tag safely.','Throws from OF or cutoffs to the plate.|Catch, tag low in front of the plate (no blocking the plate without the ball).','Ball first, then tag.',{dg:'field',q:'catcher tag at home plate drill'});
+D('cbunt','Catcher Bunt Fielding','catch','cpop cfeet','b',10,8,'Field bunts in front of the plate.','Roll bunts; catcher fields with both hands, turns and throws.|Call the base.','Scoop with two hands.',{dg:'catcher',q:'catcher fielding bunts'});
+
+/* ----- baserunning ----- */
+D('primlead','Primary Lead Technique','run','leads','b',10,6,'A lead you can get back from.','Step, step, shuffle off the bag.|Hands relaxed, weight balanced.','Eyes on the pitcher.',nx({rp:1,dg:'run1',q:'baseball primary lead'}));
+D('seclead','Primary to Secondary Lead','run','leads reads','b',10,6,'Two shuffles as the pitch crosses.','Primary lead, then shuffle-shuffle on the pitcher\'s move to the plate.|Land on the right foot as the ball crosses.','Right foot down as the ball crosses.',nx({rp:1,dg:'run1',q:'secondary lead baserunning'}));
+D('stealstart','Steal Starts','run','steal','b',10,6,'Explode toward second.','Crossover step, stay low, pump the arms.|Run 3–4 steps.','First step is a crossover, not a jab.',nx({rp:1,dg:'run1',q:'steal start crossover'}));
+D('tennisreact','Tennis Ball Reaction Starts','run','steal speed','i',8,6,'Reaction speed.','Coach drops a tennis ball; runner starts from a lead and catches it before the second bounce.','React, do not guess.',nx({rp:1,dg:'lines',eq:'Tennis balls',q:'tennis ball drop reaction drill'}));
+D('pitchsteal','Pitcher-Initiated Steal Starts (audible, visual)','run','steal reads','b',11,8,'Read the pitcher\'s first move.','A pitcher delivers or picks.|Runners go on first move to the plate, or get back.','Watch the front heel (RHP) or the leg (LHP).',nx({dg:'run1',q:'reading pitcher steal start'}));
+D('h1test','Home to First Speed Test','run','h1 speed','o',8,10,'Time and track player speed.','Swing and run home to first through the bag.|Time each player.','Run through, not to, the bag.',nx({dg:'run',eq:'Stopwatch',q:'home to first time drill'}));
+D('lead60','Lead to Steal Sprint (60 ft)','run','steal speed','b',10,8,'Time steal speed from a lead.','From a shuffle lead, sprint 60 ft.|Time each runner.','Low start.',nx({dg:'run1',eq:'Stopwatch',q:'60 ft sprint steal time'}));
+D('runthru1','Run Through First','run','h1','b',7,8,'Hit the front of the bag and run through.','Swing and run.|Coach at first watches the foot hit the front edge.','Lean through; look at the coach after.',{dg:'run',q:'run through first base drill'});
+D('banana','Rounding First (banana turn)','run','turns','b',7,8,'An efficient turn to take the extra base.','Swing a slight arc out about 15 ft before the bag.|Hit the inside corner with either foot, lean in.','Arc early, cut the corner.',{dg:'run',q:'rounding first base drill'});
+D('readsat2','Reads at Second: fly, line, ground','run','reads tagup','o',10,10,'React correctly at second base.','Coach hits or throws; runner reacts: ground ball right side (go), liner (freeze), fly ball (halfway or tag).','Line drive: freeze.',{dg:'run',q:'baserunning reads at second base'});
+D('dirtread','Ball in the Dirt Reads','run','reads','b',11,8,'Go on the ball in the dirt.','Runner at first takes a secondary.|Coach throws pitches; runner goes on balls in the dirt.','Read the downward angle early.',{dg:'run1',q:'ball in the dirt read baserunning'});
+D('first3','First to Third','run','turns reads','o',10,8,'Take the extra base on a single.','Runner on first; coach hits singles to RF/CF.|Runner reads the ball and the third-base coach.','Pick up the coach at second.',{dg:'run',q:'first to third baserunning drill'});
+D('slidedrill','Sliding (bent-leg & pop-up)','run','slide','b',8,10,'Safe, fast slides.','Start on grass or a slip mat.|Bent-leg slide with hands up; then pop-up slide.','Start the slide early; hands up.',{dg:'run',eq:'Slip mat (indoors) or wet grass',q:'how to teach bent leg slide'});
+D('tagupdrill','Tag-Up Practice','run','tagup','o',9,8,'Leave on the catch.','Runner at third. Coach hits or throws fly balls.|Coach yells "go" on the catch.','Foot on the bag, eyes on the catch.',{dg:'run',q:'tagging up drill'});
+D('score2','Scoring from Second','run','turns','o',10,8,'Make the turn at third and score.','Runner at second; coach hits singles.|Runner reads the third-base coach.','Arc before third, cut the corner.',{dg:'run',q:'scoring from second drill'});
+D('relayrace','Baserunning Relay Race','game','turns speed compete','o',7,8,'Fun conditioning with good turns.','Two teams at home and second.|Run all four bases and tag the next runner.','Touch every base on the inside corner.',{dg:'run',q:'baserunning relay race'});
+D('sitrun','Situational Baserunning (live)','run','reads tagup turns','o',11,15,'Runners on every base read live balls.','Coach hits; defense plays it; runners react.|Coach calls the outs.','Know the outs and the score.',{dg:'field',q:'situational baserunning drill'});
+
+/* ----- speed & agility (folder) ----- */
+D('box','Box Drill','agil','cod','b',8,6,'Change of direction around four cones.','Four cones in a 5-yard square.|Sprint, shuffle, backpedal, shuffle.','Low hips at each cone.',nx({dg:'agbox',eq:'Cones',q:'box agility drill'}));
+D('5105','5-10-5 (Pro Agility)','agil','cod speed','b',9,6,'Short shuttle: explode and change direction.','Three cones 5 yards apart.|Start at middle: 5 yards right, 10 left, 5 back.','Touch the line, plant on the outside foot.',nx({dg:'ag5105',eq:'Cones',q:'5-10-5 pro agility drill'}));
+D('star','Star Drill','agil','cod','b',9,6,'Multi-direction from a center point.','Center cone, 4–5 cones around it.|Sprint out and back to each cone.','Quick feet at the turn.',nx({dg:'agstar',eq:'Cones',q:'star agility drill'}));
+D('3cdrop','3 Cone Drop Step','agil','cod drop','b',9,6,'Drop step and run, like an outfielder or infielder.','Three cones in a triangle. Drop step to the first cone, crossover to the second, sprint home.','Open the hips first.',nx({dg:'ag3',eq:'Cones',q:'three cone drop step drill'}));
+D('3crun','3 Cone Run Through','agil','speed','b',8,6,'Acceleration through a line of cones.','Three cones in a line, 10 yards apart. Sprint through all three.','Run through, not to.',nx({dg:'agline',eq:'Cones',q:'cone sprint drill acceleration'}));
+D('dash30','30-Yard Dash','agil','speed','o',9,8,'Speed test from the combine.','Mark 30 yards (90 ft). Time each player.','Low start, finish through.',nx({dg:'agline',eq:'Stopwatch, tape',q:'30 yard dash baseball'}));
+D('ladder','Agility Ladder','agil','cod speed','b',7,8,'Fast feet and coordination.','Ladder patterns: one in, two in, lateral, icky shuffle, in-out.','Light on the balls of the feet.',{dg:'agline',eq:'Agility ladder',q:'agility ladder drills baseball'});
+
+/* ----- team defense ----- */
+D('teamio','Team Infield/Outfield','team','relays feet ofthrow','o',9,20,'Full team I/O. Once the outfield ends, they can be first to the cage.','Outfield throws to 2nd, 3rd, home.|Infield: throws to first, double plays, home, slow rollers.|Catcher pop-ups to finish.','Game speed; every throw on target.',nx({dg:'fungo',q:'infield outfield pregame routine'}));
+D('teamcuts','Cuts & Relays (team)','team','relays cuts hitcut','b',10,15,'Every player knows where to go on base hits.','Coach hits or throws balls to the outfield in each situation.|Players go to their cutoff, cover or backup spots.|Start walking, finish live with runners.','Catcher calls the play.',{dg:'cuts',q:'cutoffs and relays team defense'});
+D('firstthird','1st & 3rd Defense','team','firstthird','b',11,12,'Stop the double steal.','Install your plays (throw through, cut by 2B/SS, fake to third).|Runners on 1st and 3rd go live.','Know the play before the pitch.',{dg:'field',q:'first and third defense baseball'});
+D('pickplays','Pickoff Plays (with signs)','team','pickp hold','b',12,12,'Team pickoffs to first and second.','Install signs and timing (for example, a daylight play at second).|Runners live.','Same count every time.',nx({dg:'field',q:'pickoff plays second base daylight'}));
+D('rundowns','Rundowns','team','rundown','b',9,10,'Get the out with as few throws as possible.','Runner between bases; two lines of fielders.|Run the runner back, one throw if possible.','Ball held up, run hard at the runner.',nx({dg:'field',q:'rundown drill baseball'}));
+D('signs','Offensive & Defensive Signs','team','signs','b',9,10,'Everyone knows the signs.','Coach gives signs; players call out what they saw.|Add live situations.','Indicator first.',nx({dg:'field',q:'baseball signs system'}));
+D('sitdef','Situational Defense with Live Runners','team','relays buntd rundown','o',10,20,'Put it all together with runners on.','Coach hits fungo; defense plays it live with runners.|Coach calls the outs and runners.','Talk before every pitch.',{dg:'fungo',q:'situational defense drill live runners'});
+D('controlled','Controlled Scrimmage','team','approach relays','o',10,30,'Game play with coaching stops.','Pitchers throw live or coaches pitch.|Start innings with runners on to get situations.','Stop and teach, then replay.',{dg:'field',q:'controlled scrimmage baseball'});
+
+/* ----- games ----- */
+D('21outs','21 Outs','game','compete relays','o',10,15,'Defense must record 21 outs without an error or a hit.','Coach hits fungos; defense plays each one.|An error starts the count over.','Every out counts.',{dg:'fungo',q:'21 outs baseball defense game'});
+D('cupball','Cup Ball','game','compete contact','b',7,15,'Fun hitting and fielding game for young players.','Batters hit off a tee or toss; fielders try to field and throw to a cup or bucket at first.|Points for hits and outs.','Hustle and fun.',{dg:'field',q:'cup ball youth baseball game'});
+D('pickle','Pickle (rundown game)','game','rundown compete','b',7,10,'Runners vs throwers in a rundown game.','Two fielders, one runner between bases.|Runner scores a point for each base reached.','Fielders: few throws.',{dg:'field',q:'pickle game baseball'});
+D('hornrace','Around the Horn Race','game','release compete','b',8,6,'Two groups race the ball around the bases.','Two diamonds or two groups. First to five clean rounds wins.','Catch and turn glove side.',{dg:'horn',q:'around the horn race drill'});
+
+/* ----- classroom ----- */
+D('itinerary','Practice Itinerary Tutorial','class','mental','i',9,15,'Show players how practice runs and what is expected.','Walk through the itinerary and station rotation on a whiteboard.','Know where to go without being told.',nx({dg:'none',q:'baseball practice organization'}));
+D('whiteboard','Whiteboard Situations','class','mental relays buntd','i',9,20,'Game IQ: where do I go on every situation.','Coach draws situations; players tell where they go.|Mix in quizzes.','Think before the pitch.',nx({dg:'none',q:'baseball situations whiteboard'}));
+D('film','Game Film','class','mental','i',12,25,'Learn from video of our games.','Watch clips; stop and discuss.','One teaching point per clip.',nx({dg:'none',q:'baseball film study'}));
+D('motivid','Motivational Video','class','mental','i',10,30,'Team culture.','Watch and discuss as a team.','',nx({dg:'none',q:'baseball motivational video'}));
+D('instvid','Instructional Video','class','mental','i',9,30,'Learn a skill or system from a video.','Watch, then walk through it on the floor.','',nx({dg:'none',q:'baseball instructional video'}));
+
+/* ----- containers & utility ----- */
+D('stations','Individual Defensive Stations','team','','b',7,20,'Players rotate through position stations. Coaches can pull pitchers to throw a bullpen.','Split into groups; rotate on the whistle.','Every station at game tempo.',nx({ct:'stations',dg:'none',q:'baseball practice stations'}));
+D('talk','Team talk / water','team','','b',7,5,'Time to talk, get water, or set up the next drill.','','',{x:1});
+
+const DMAP=Object.fromEntries(LIB.map(d=>[d.id,d]));
+
+/* goal-oriented BP rounds by phase (from the practice plans) */
+const BPROUNDS={
+ jan:['First round: no stride, for timing','2 bunts to 1B, 4 hit through the L-screen','1 bunt to 3B, 4 hit the top of the L-screen','4 gap to gap (hard hit between the gaps)','5 barrels'],
+ feb:['6 balls through the L-screen','Fastballs: 1 bunt to 1B, 4 hit through the L-screen','Curveballs: 1 bunt to 3B, 4 hit through the L-screen','Fastballs: 4 gap to gap','Curveballs: 5 barrels','Game: stay in the cage until you don\'t hit the ball hard, or King of the Cage'],
+ mar:['6 balls through the back of the net','4: oppo, pull, oppo, pull','4: L-screen','4: gap to gap','5 barrels'],
+ ins:['5 through the L-screen','Oppo, oppo, pull, oppo','FB, CB, FB, CB','3 barrels, 1 score the teammate at 3B with less than 2 outs']};
+const BPYOUTH=['5 easy swings to warm up','2 bunts, 4 line drives','4 up the middle','5 hard hit'];
+
+/* phases */
+const PHASES=[
+ ['jan','Mechanics (January)','The primary goal is as many quality reps as possible. Time to guide players toward larger mechanical adjustments.'],
+ ['feb','Game ready (February)','Get players as game ready as possible: external, result-based goals rather than mechanics.'],
+ ['mar','Team (March)','Keep getting game ready while focusing on more team-related goals.'],
+ ['ins','In-season','Keep sharp: defense volume, team I/O, BP.'],
+ ['fall','Fall / off-season','Development: fundamentals and position work.']];
+const AGES=[[8,'8U'],[9,'9U'],[10,'10U'],[11,'11U'],[12,'12U'],[13,'13U'],[14,'14U'],[15,'15U'],[17,'16U–18U / High school']];
+/* Pitch Smart daily maximums and common field sizes */
+const AGEINFO=a=>a<=8?{pc:50,f:'46 ft mound · 60 ft bases',p:'Coach pitch or machine is fine'}:a<=10?{pc:75,f:'46 ft mound · 60 ft bases',p:''}:a<=12?{pc:85,f:'46–50 ft mound · 60–70 ft bases',p:''}:a<=14?{pc:95,f:'54–60 ft 6 in mound · 80–90 ft bases',p:''}:a<=16?{pc:95,f:'60 ft 6 in mound · 90 ft bases',p:''}:{pc:105,f:'60 ft 6 in mound · 90 ft bases',p:''};
+
+/* station defaults: [label, category] */
+const STATION_SETS={
+ std:[['IF','inf'],['OF','of'],['PFPs','pitch'],['C','catch']],
+ run:[['Baserunning','run'],['Bunting','bunt'],['IF','inf'],['OF','of']]};
+
+const QUOTES=[
+ ['It\'s hard to beat a person who never gives up.','Babe Ruth'],
+ ['Never let the fear of striking out keep you from playing the game.','Babe Ruth'],
+ ['The way a team plays as a whole determines its success.','Babe Ruth'],
+ ['It ain\'t over till it\'s over.','Yogi Berra'],
+ ['Hitting is timing. Pitching is upsetting timing.','Warren Spahn'],
+ ['Be quick, but don\'t hurry.','John Wooden'],
+ ['Failing to prepare is preparing to fail.','John Wooden'],
+ ['Practice does not make perfect. Only perfect practice makes perfect.','Vince Lombardi'],
+ ['Hard work beats talent when talent doesn\'t work hard.','Tim Notke'],
+ ['Individual commitment to a group effort — that is what makes a team work.','Vince Lombardi']
+];
+/* ---------- helpers ---------- */
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=(s,o)=>pd(s).toLocaleDateString('en-US',o||{weekday:'long',month:'short',day:'numeric'});
+const TODAY=iso(new Date());
+const hash01=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%1000)/1000};
+const ageLabel=a=>(AGES.find(x=>x[0]===+a)||AGES[4])[1];
+const envLabel=e=>e==='i'?'Indoor':'Outdoor';
+const phaseOf=k=>PHASES.find(p=>p[0]===k)||PHASES[1];
+const clock=(start,off)=>{if(!start)return Math.floor(off/60)+':'+String(off%60).padStart(2,'0');const a=start.split(':').map(Number),t=a[0]*60+a[1]+off,h=Math.floor(t/60)%24;return ((h+11)%12+1)+':'+String(t%60).padStart(2,'0')};
+
+/* ---------- state ---------- */
+const LS='bb-practice-planner.v1';
+const DEF={set:{team:'',age:12,env:'o',phase:'feb',minutes:120,start:'',stations:'std',roster:[]},plans:{},fb:{},custom:[],pre:[{id:'bands',r:15},{id:'2kdbare',r:10},{id:'2kdskips',r:10},{id:'primlead',r:5}],preMin:10,handouts:{}};
+let S=clone(DEF);
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S=Object.assign(clone(DEF),j);S.set=Object.assign(clone(DEF.set),j.set||{})}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const ui={tab:'today',date:TODAY,cat:'',skill:'',dq:'',bopen:null,ci:null,rebuild:false,allAges:false,hv:'skill',hcat:'hit',hskill:'lower',bsit:0};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3200)}
+
+const allDrills=()=>LIB.concat(S.custom||[]);
+const byId=id=>DMAP[id]||(S.custom||[]).find(d=>d.id===id);
+const fb=id=>S.fb[id]||{};
+const setFb=(id,p)=>{S.fb[id]=Object.assign({},S.fb[id],p);save()};
+const link=d=>fb(d.id).link||'https://www.youtube.com/results?search_query='+encodeURIComponent(d.q||('baseball drill '+d.n));
+const fitsEnv=(d,env)=>d.env==='b'||d.env===env;
+const fitsAge=(d,age)=>(d.a||0)<=+age;
+
+/* ---------- plan engine ---------- */
+function recentIds(date){return Object.keys(S.plans).filter(d=>d<date).sort().slice(-2).flatMap(d=>S.plans[d].blocks.flatMap(b=>[b.id].concat((b.sub||[]).map(s=>s.id))))}
+function scorer(a,date){const rec=recentIds(date),F=a.focus||[];
+  return (d,pref)=>{let s=0;const k=d.k||[];
+    F.forEach(f=>{if(k.includes(f))s+=3});(pref||[]).forEach(f=>{if(k.includes(f))s+=1.5});
+    const r=fb(d.id);if(r.fav)s+=2;if(r.rating==='great')s+=3;if(r.rating==='meh')s-=3;
+    if(rec.includes(d.id))s-=1.5;if(d.src)s+=.6;if(d.env===a.env)s+=.4;
+    return s+hash01(date+d.id)*1.2}}
+function candidates(a,f){return allDrills().filter(d=>!d.ct&&!d.x&&fitsEnv(d,a.env)&&fitsAge(d,a.age)&&fb(d.id).rating!=='ban'&&f(d))}
+function pickOne(a,date,used,f,pref){const sc=scorer(a,date);const c=candidates(a,d=>!used.has(d.id)&&f(d)).sort((x,y)=>sc(y,pref)-sc(x,pref));const d=c[0];if(d)used.add(d.id);return d}
+function pickRounds(a,date,used,letter,n){const sc=scorer(a,date);return candidates(a,d=>d.c==='hit'&&(d.w||'').includes(letter)&&!used.has(d.id)).sort((x,y)=>sc(y)-sc(x)).slice(0,n).map(d=>{used.add(d.id);return{id:d.id}})}
+function stationSubs(a,date,used,set){const sc=scorer(a,date);return (STATION_SETS[set]||STATION_SETS.std).map(s=>{const d=candidates(a,x=>x.c===s[1]&&!used.has(x.id)&&x.m<=15&&!['bullpen','liveab'].includes(x.id)).sort((x,y)=>sc(y)-sc(x))[0];if(d)used.add(d.id);return{lab:s[0],cat:s[1],id:d?d.id:''}})}
+function bpNote(a){return (+a.age<=10?BPYOUTH:BPROUNDS[a.phase]||BPROUNDS.feb).join('\n')}
+const TEMPL={
+ jan:[['id','stretch',10],['rounds','teework',20,5],['rounds','flips',20,5],['bp','coachbp',20],['id','catchplay',10],['2kd','',5],['id','knockout',15,'Play knockout for half the time; players love it.'],['st','stations',20]],
+ feb:[['id','stretch',10],['rounds','flips',15,4],['bp','coachbp',25],['id','catchplay',10],['2kd','',5],['st','stations',55,'Coaches can pull players during stations to throw bullpens with a catcher.']],
+ mar:[['id','stretch',10],['rounds','flips',10,3],['bp','coachbp',20],['id','catchplay',10],['2kd','',5],['st','stations',20,'Coaches can pull pitchers to throw a bullpen.'],['team','',20,['buntd','pfp']],['team','',15,['popcomm']],['cat','run',10]],
+ ins:[['id','stretch',10],['cat','agil',10],['id','catchplay',10],['2kd','',5],['pair','',10],['id','flycomm',10],['io','',20,'Once outfield ends, they can be first to the cage.'],['bp','coachbp',45,'Pull pitchers if they need to throw a bullpen. On the field, players not hitting take reps at their position to see the ball off the bat.']],
+ fall:[['id','stretch',10],['cat','agil',8],['id','catchplay',12],['2kd','',5],['rounds','teework',15,4],['rounds','flips',15,4],['st','stations',40],['cat','game',15]]};
+function buildPlan(date,a){
+  const used=new Set(),blocks=[],T=TEMPL[a.phase]||TEMPL.feb;
+  const add=(d,m,o)=>{if(!d)return;used.add(d.id);blocks.push(Object.assign({id:d.id,min:m},o||{}))};
+  const orIndoor=(id,cat,pref)=>{const d=byId(id);if(d&&fitsEnv(d,a.env)&&fitsAge(d,a.age)&&fb(id).rating!=='ban'&&!used.has(id))return d;return pickOne(a,date,used,x=>x.c===cat,pref)};
+  T.forEach(t=>{const [kind,id,m,x]=t,note=typeof x==='string'?x:'';
+    if(kind==='id'){const d=orIndoor(id,byId(id).c);add(d,m,note?{note}:null)}
+    else if(kind==='rounds'){const n=+a.age<=10?Math.min(x,3):x,d=byId(id);used.add(id);blocks.push({id,min:m,sub:pickRounds(a,date,used,d.sw,n),note:id==='teework'?'Best to limit rounds to 8 swings.':'Best to limit rounds to 6 swings. Start with a warm-up round.'})}
+    else if(kind==='bp'){blocks.push({id,min:m,note:bpNote(a)+(note?'\n'+note:'')})}
+    else if(kind==='2kd'){add(pickOne(a,date,used,d=>d.c==='inf'&&/^2kd/.test(d.id)),m,{note:'Regular, forehand, backhand.'})}
+    else if(kind==='st'){blocks.push({id:'stations',min:m,sub:stationSubs(a,date,used,a.stations),note})}
+    else if(kind==='team'){add(pickOne(a,date,used,d=>d.c==='team',x),m)}
+    else if(kind==='cat'){add(pickOne(a,date,used,d=>d.c===id),m)}
+    else if(kind==='pair'){blocks.push({id:'stations',min:m,sub:[{lab:'IF',cat:'inf',id:'bucket'},{lab:'OF',cat:'of',id:'ofpops'}],note:'Ground balls at position and OF pop-ups, no throws.',label:'INF Bucket / OF Pops'});used.add('bucket');used.add('ofpops')}
+    else if(kind==='io'){if(a.env==='o')add(byId('teamio'),m,{note});else add(pickOne(a,date,used,d=>d.c==='team'&&d.id!=='stations',['relays','buntd']),m)}
+  });
+  /* focus categories not in the plan get their own block */
+  const have=new Set(blocks.flatMap(b=>[byId(b.id).c].concat((b.sub||[]).map(s=>(byId(s.id)||{}).c))));
+  const extraCats=[...new Set((a.focus||[]).map(f=>SK[f][0]))].filter(c=>!have.has(c)).slice(0,2);
+  extraCats.forEach(c=>{const d=pickOne(a,date,used,x=>x.c===c);if(!d)return;const big=blocks.filter(b=>byId(b.id).ct||b.id==='coachbp').sort((x,y)=>y.min-x.min)[0];const m=12;if(big&&big.min>m+8)big.min-=m;blocks.splice(Math.max(1,blocks.length-1),0,{id:d.id,min:m,why:'Today\'s focus'})});
+  fitClock(blocks,Math.max(30,a.minutes-(S.pre.length?+S.preMin||0:0)));
+  return {date,env:a.env,age:+a.age,phase:a.phase,minutes:a.minutes,start:a.start||'',focus:a.focus||[],note:a.note||'',blocks,pre:clone(S.pre),preMin:S.preMin,present:[],created:Date.now()};
+}
+function fitClock(blocks,M){
+  let tot=blocks.reduce((s,b)=>s+b.min,0);if(!tot||tot===M)return;
+  if(Math.abs(M-tot)>tot*.2){const k=M/tot;blocks.forEach(b=>{const x=b.min*k;b.min=x>=10?Math.round(x/5)*5:Math.max(3,Math.round(x))});tot=blocks.reduce((s,b)=>s+b.min,0)}
+  let diff=M-tot,g=0;
+  while(diff!==0&&g++<200){const step=Math.abs(diff)>=5?5*Math.sign(diff):diff;
+    const c=blocks.filter(b=>b.min+step>=10||b.min>=10&&step>0).sort((x,y)=>y.min-x.min);
+    const t=step<0?c[0]:c[g%Math.max(1,Math.min(3,c.length))];if(!t)break;t.min+=step;diff-=step}
+}
+function swapBlock(plan,i){
+  const b=plan.blocks[i],d=byId(b.id);if(!d||d.ct||d.x)return false;const inP=plan.blocks.map(x=>x.id),skip=(b.skip||[]).concat([b.id]);
+  const a={env:plan.env,age:plan.age,focus:plan.focus},sc=scorer(a,plan.date+skip.length);
+  let cs=candidates(a,x=>x.c===d.c&&!inP.includes(x.id)&&!skip.includes(x.id));
+  if(!cs.length){b.skip=[];cs=candidates(a,x=>x.c===d.c&&!inP.includes(x.id))}
+  if(!cs.length)return false;
+  cs.sort((x,y)=>(sc(y,d.k)-sc(x,d.k)));b.id=cs[0].id;b.skip=skip;delete b.note;return true;
+}
+
+/* ---------- diagrams ---------- */
+const PO={P:[100,113],C:[100,148],'1B':[130,103],'2B':[116,86],SS:[84,86],'3B':[70,103],LF:[52,52],CF:[100,34],RF:[148,52]};
+const BS={H:[100,138],B1:[127,111],B2:[100,84],B3:[73,111]};
+const SVGF=' font-family="Arial, Helvetica, sans-serif"';
+function bgSVG(bg){
+  if(bg==='field')return `<path d="M100 138 L14 52 Q100 -14 186 52 Z" fill="#eef5e6" stroke="#9db58a" stroke-width=".8"/><path d="M100 152 L56 108 Q100 56 144 108 Z" fill="#f4e7d2" stroke="none"/><line x1="100" y1="138" x2="14" y2="52" stroke="#1d2433" stroke-width=".7"/><line x1="100" y1="138" x2="186" y2="52" stroke="#1d2433" stroke-width=".7"/><path d="M100 138 L127 111 L100 84 L73 111 Z" fill="none" stroke="#1d2433" stroke-width=".8"/>${[BS.B1,BS.B2,BS.B3].map(b=>`<rect x="${b[0]-2}" y="${b[1]-2}" width="4" height="4" fill="#fff" stroke="#1d2433" stroke-width=".6" transform="rotate(45 ${b[0]} ${b[1]})"/>`).join('')}<path d="M97 140 h6 v-2 l-3 -3 l-3 3 z" fill="#fff" stroke="#1d2433" stroke-width=".6"/><circle cx="100" cy="113" r="3.2" fill="#e8d5b5" stroke="#1d2433" stroke-width=".5"/>`;
+  if(bg==='cage')return `<rect x="8" y="22" width="184" height="68" rx="3" fill="#f3f6fa" stroke="#1d2433" stroke-width=".9" stroke-dasharray="2.5 1.5"/><text x="12" y="19" font-size="4.2" fill="#4a5568"${SVGF}>Cage / net</text><path d="M30 58 h6 v-3 l-3 -3 l-3 3 z" fill="#fff" stroke="#1d2433" stroke-width=".6"/>`;
+  return `<rect x="6" y="10" width="188" height="96" rx="4" fill="#f6f8f4" stroke="#c9d0c2" stroke-width=".8"/>`;
+}
+function item(t){const k=t[0];
+  if(k==='p'){const [_,x,y,lab,st]=t,fs=String(lab).length>2?3:String(lab).length>1?3.6:4.4;
+    if(st==='sq')return `<rect x="${x-4.4}" y="${y-4.4}" width="8.8" height="8.8" fill="#fff" stroke="#1d2433" stroke-width=".9"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(lab)}</text>`;
+    return `<circle cx="${x}" cy="${y}" r="4.7" fill="${st==='hi'?'#fbe1dd':'#fff'}" stroke="${st==='hi'?'#b3261e':'#1d2433'}" stroke-width=".9"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(lab)}</text>`}
+  if(k==='a'){const [_,x1,y1,x2,y2,op='']=t,cm=op.match(/c(-?[\d.]+)/);let p=`M${x1} ${y1} L${x2} ${y2}`;
+    if(cm){const c=+cm[1]*10,mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;p=`M${x1} ${y1} Q${(mx-dy/L*c).toFixed(1)} ${(my+dx/L*c).toFixed(1)} ${x2} ${y2}`}
+    return `<path d="${p}" fill="none" stroke="${/r/.test(op)?'#b3261e':'#1d2433'}" stroke-width=".9"${/d/.test(op)?' stroke-dasharray="3 2"':''} marker-end="url(#ah${/r/.test(op)?'r':''})"/>`}
+  if(k==='c')return `<path d="M${t[1]} ${t[2]-3} l2.8 5 h-5.6 z" fill="#f08a24" stroke="#9a4d06" stroke-width=".5"/>`;
+  if(k==='b')return `<circle cx="${t[1]}" cy="${t[2]}" r="1.8" fill="#fff" stroke="#b3261e" stroke-width=".7"/>`;
+  if(k==='r')return `<rect x="${t[1]}" y="${t[2]}" width="${t[3]}" height="${t[4]}" fill="${t[6]||'#e3e9f2'}" stroke="#1d2433" stroke-width=".7"/>`+(t[5]?`<text x="${t[1]+t[3]/2}" y="${t[2]+t[4]/2+1.5}" font-size="3.8" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(t[5])}</text>`:'');
+  if(k==='t')return `<text x="${t[1]}" y="${t[2]}" font-size="${t[4]||3.8}" text-anchor="${t[5]||'middle'}" fill="#4a5568"${SVGF}>${esc(t[3])}</text>`;
+  if(k==='l')return `<line x1="${t[1]}" y1="${t[2]}" x2="${t[3]}" y2="${t[4]}" stroke="#1d2433" stroke-width="1.6"/>`;
+  return'';}
+const P_=(k,st)=>['p',PO[k][0],PO[k][1],k,st];
+const ALL9=Object.keys(PO).map(k=>P_(k));
+const toB=(k,b,op)=>['a',PO[k][0],PO[k][1],b[0],b[1],op||''];
+const DG={
+ lines:{bg:'open',it:[].concat(...[25,45,65,85].map(y=>[['p',20,y,'P'],['p',30,y,'P'],['a',37,y,178,y,'']])),note:'Lines across the field or gym and back'},
+ partners:{bg:'open',it:[].concat(...[28,58,88].map(y=>[['p',50,y,'A'],['p',150,y,'B'],['a',56,y-2.5,144,y-2.5,'c-.4'],['a',144,y+2.5,56,y+2.5,'c-.4']])),note:'Partners facing each other'},
+ net:{bg:'open',it:[['r',168,22,8,70,'',' #d9e1ec'],['t',172,18,'Net'],...[35,58,81].map(y=>['p',60,y,'T']),...[35,58,81].map(y=>['a',66,y,166,y,''])],note:'Throws into a net'},
+ wall:{bg:'open',it:[['r',182,12,6,92,'','#cfd6df'],['t',185,9,'Wall'],...[30,58,86].map(y=>['p',110,y,'P']),...[30,58,86].map(y=>['a',116,y-2,180,y-2,'']),...[30,58,86].map(y=>['a',180,y+2,116,y+2,'d'])],note:'Off the wall'},
+ cage:{bg:'cage',it:[['p',36,48,'H','hi'],['p',150,56,'F'],['l',143,46,143,66],['a',146,56,40,55,'d'],['a',40,46,185,32,'r']],note:'Hitter at the plate; feeder behind a screen'},
+ tee:{bg:'cage',it:[['p',36,47,'H','hi'],['r',41,54,3,6,''],['b',42.5,52.5],['a',46,52,186,40,'r'],['p',60,80,'C','sq'],['t',66,81,'Coach watches',3.4,'start']],note:'Tee work: hit into the back of the net'},
+ flips:{bg:'cage',it:[['p',36,47,'H','hi'],['p',70,74,'F'],['l',64,66,64,80],['a',67,72,40,55,'d'],['a',42,50,186,38,'r']],note:'Feeder behind a screen, about 15 ft, flips firm'},
+ bp:{bg:'cage',it:[['p',36,47,'H','hi'],['l',140,44,140,62],['l',140,44,146,44],['p',152,56,'P'],['a',146,56,40,55,'d'],['a',42,50,186,34,'r'],['p',178,82,'S'],['t',178,92,'Shagger',3.4]],note:'L-screen BP or machine'},
+ field:{bg:'field',it:ALL9,note:''},
+ fungo:{bg:'field',it:[P_('1B'),P_('2B'),P_('SS'),P_('3B'),['p',94,146,'C','sq'],['a',96,141,84,91,'d'],['a',99,140,70,108,'d'],['a',88,88,126,104,''],['a',75,104,126,106,'']],note:'Coach hits fungos; infielders field and throw to first'},
+ dp:{bg:'field',it:[P_('1B'),P_('2B'),P_('SS'),P_('3B'),['p',94,146,'C','sq'],['a',97,141,84,91,'d'],['a',88,86,99,86,''],['a',103,85,126,108,''],['a',116,91,102,88,'c.4']],note:'6-4-3: feed, turn, throw'},
+ cuts:{bg:'field',it:[['p',58,40,'LF'],['b',52,36],['p',76,70,'SS','hi'],['p',88,78,'2B'],['p',74,106,'3B'],['a',62,44,72,66,''],['a',78,74,75,102,''],['t',40,72,'Line up to the base',3.4,'start']],note:'Outfielder hits the cutoff; cutoff turns and throws'},
+ of:{bg:'field',it:[P_('LF'),P_('CF'),P_('RF'),['p',100,98,'C','sq'],['a',100,93,56,46,'dc-.6'],['a',52,52,40,40,'c.5'],['a',100,34,112,22,'c-.5'],['a',148,52,160,40,'c-.5']],note:'Drop step, open the hips, run it down'},
+ flycomm:{bg:'field',it:[P_('LF'),P_('CF'),P_('SS'),['b',74,52],['a',56,50,71,52,''],['a',97,37,77,50,''],['a',84,82,76,56,'d'],['t',74,46,'Ball!',4]],note:'Call it three times; others peel off'},
+ pfp31:{bg:'field',it:[P_('P','hi'),P_('1B'),P_('2B'),['b',126,98],['a',103,115,125,111,'r'],['a',128,100,127,108,'c.3'],['t',150,116,'P covers first',3.4]],note:'Pitcher breaks to cover first; 1B or 2B feeds'},
+ pfp:{bg:'field',it:[P_('P','hi'),P_('1B'),P_('C'),['p',94,144,'C','sq'],['a',97,139,100,117,'d'],['a',103,111,126,106,'']],note:'Pitcher fields and throws to first'},
+ bunt3:{bg:'field',it:[P_('P','hi'),P_('3B'),P_('C'),P_('SS'),['b',84,124],['a',97,116,86,122,''],['a',72,106,82,121,''],['a',84,90,73,108,'d']],note:'P or 3B fields; catcher calls the base'},
+ bunt:{bg:'field',it:[P_('P'),['p',100,139,'B','hi'],['c',82,124],['c',118,124],['a',100,134,84,123,'d'],['a',100,134,116,123,'d'],['t',72,132,'3B lane',3.4],['t',128,132,'1B lane',3.4]],note:'Bunt to the lane the coach calls'},
+ mound:{bg:'open',it:[['r',32,40,16,16,'','#e8d5b5'],['p',40,48,'P','hi'],['l',48,48,140,48],['a',48,48,166,58,'d'],['p',172,60,'C'],['r',166,70,12,10,'','#fff'],['t',120,44,'Stride line',3.4]],note:'Mound to catcher'},
+ catcher:{bg:'open',it:[['p',160,56,'C','hi'],['p',60,56,'F','sq'],['a',66,54,154,54,'d'],['a',66,60,140,68,'dc.4'],['t',110,80,'Throws, rolls, short hops',3.4]],note:'Feeder 15–20 ft in front of the catcher'},
+ horn:{bg:'field',it:[P_('C'),P_('1B'),P_('2B'),P_('3B'),['a',96,144,73,108,''],['a',73,104,96,86,''],['a',104,86,127,104,''],['a',127,108,104,144,'']],note:'C → 3B → 2B → 1B → C, then reverse'},
+ run:{bg:'field',it:[['p',100,138,'R','hi'],['a',103,135,136,102,'r'],['a',104,136,98,82,'rc.45'],['t',150,104,'Run through',3.4],['t',138,76,'Round it',3.4]],note:'Run through first, or arc and round it'},
+ run1:{bg:'field',it:[P_('P'),['p',121,108,'R','hi'],['a',118,105,103,88,'r'],['t',134,118,'Lead',3.4],['c',127,111]],note:'Lead, read the pitcher, go'},
+ triangle:{bg:'open',it:[['p',40,85,'A'],['p',160,85,'B'],['p',100,25,'C'],['a',46,82,154,82,''],['a',156,80,104,30,''],['a',96,30,44,80,'']],note:'Throw on the run to the next station'},
+ gym:{bg:'open',it:[['p',20,98,'A'],['p',180,18,'B'],['a',25,94,175,22,'c-.3']],note:'Corner to corner across the gym'},
+ square:{bg:'open',it:[['c',50,30],['c',150,30],['c',150,86],['c',50,86],['p',42,30,'1'],['p',158,30,'2'],['p',158,86,'3'],['p',42,86,'4'],['a',56,30,144,30,''],['a',150,36,150,80,''],['a',144,86,56,86,''],['a',50,80,50,36,'']],note:'Field, flip or throw, follow'},
+ agbox:{bg:'open',it:[['c',60,30],['c',140,30],['c',140,90],['c',60,90],['a',60,86,60,34,'r'],['a',64,30,136,30,'r'],['a',140,34,140,86,'r'],['a',136,90,64,90,'r'],['t',50,60,'Sprint',3.4,'end'],['t',100,25,'Shuffle',3.4],['t',150,60,'Backpedal',3.4,'start'],['t',100,98,'Shuffle',3.4]],note:'5-yard box'},
+ ag5105:{bg:'open',it:[['c',40,60],['c',100,60],['c',160,60],['p',100,72,'R','hi'],['a',100,54,156,52,'r'],['a',156,58,44,58,'rc.15'],['a',44,64,100,64,'r'],['t',70,48,'5 yd',3.4],['t',130,48,'5 yd',3.4]],note:'Start in the middle: 5 right, 10 left, 5 back'},
+ agstar:{bg:'open',it:[['c',100,58],['c',100,18],['c',150,40],['c',140,95],['c',60,95],['c',50,40],['a',100,54,100,22,'r'],['a',104,56,146,42,'r'],['a',103,62,137,92,'r'],['a',97,62,63,92,'r'],['a',96,56,54,42,'r']],note:'Out and back to each cone'},
+ ag3:{bg:'open',it:[['c',60,85],['c',140,85],['c',100,25],['p',60,96,'R','hi'],['a',62,80,96,30,'rc.2'],['a',104,30,138,80,'r'],['a',136,85,64,85,'r'],['t',70,50,'Drop step',3.4]],note:'Drop step, crossover, sprint'},
+ agline:{bg:'open',it:[['p',22,58,'R','hi'],['c',60,58],['c',110,58],['c',160,58],['a',28,58,186,58,'r'],['t',85,50,'10 yd',3.4],['t',135,50,'10 yd',3.4]],note:'Sprint through the line'}
+};
+/* bunt coverage diagrams */
+const BZ={P1:[100,124],F1:[116,121],F3:[84,121],FC:[100,131],BU3:[60,120],BU1:[142,120],BU2:[100,70]};
+function buntDG(s){const M={
+  0:[['P',BZ.P1],['C',BZ.FC],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B2],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
+  1:[['P',BZ.P1],['C',BZ.FC],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B2],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
+  2:[['P',[86,123]],['C',BZ.FC],['1B',BZ.F1],['3B',BS.B3],['2B',BS.B1],['SS',BS.B2],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
+  3:[['P',BZ.P1],['C',BS.H],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B3],['LF',BZ.BU3],['CF',BS.B2],['RF',BZ.BU1]]}[s]||[];
+  return{bg:'field',it:ALL9.concat(M.map(([k,b])=>toB(k,b,'d'))),note:'Dashed arrows: where each player goes'}}
+function dgSVG(spec,o){o=o||{};if(!spec)return'';
+  const H=spec.bg==='field'?162:spec.bg==='cage'?104:118;
+  let s=bgSVG(spec.bg)+(spec.it||[]).map(item).join('');
+  if(spec.note)s+=`<text x="100" y="${H-3}" font-size="4" font-weight="700" text-anchor="middle" fill="#1d2433"${SVGF}>${esc(spec.note)}</text>`;
+  const open=`<svg viewBox="0 0 200 ${H}"${o.exp?` xmlns="http://www.w3.org/2000/svg" width="${o.w}" height="${Math.round(o.w*H/200)}"`:` role="img" aria-label="${esc('Diagram: '+(o.cap||''))}"`}>${o.exp?`<rect width="200" height="${H}" fill="#ffffff"/>`:''}`;
+  return open+`<defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#1d2433"/></marker><marker id="ahr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#b3261e"/></marker></defs>${s}</svg>`;
+}
+const CATDG={warm:'lines',throw:'partners',hit:'tee',bunt:'bunt',inf:'fungo',of:'of',pitch:'mound',catch:'catcher',run:'run',agil:'agline',team:'field',game:'field',class:'none'};
+const dgFor=d=>{const k=d.dg||CATDG[d.c];return k==='none'||d.x?null:DG[k]||null};
+function drillVisual(d,o){const g=dgFor(d);return g?dgSVG(g,Object.assign({cap:d.n},o)):''}
+
+/* ---------- printable sheet ---------- */
+const qIndex=p=>p.quote!=null?p.quote%QUOTES.length:Math.floor(hash01(p.date+'q')*QUOTES.length);
+function blockTitle(b){const d=byId(b.id);return b.label||(d?d.n:'')}
+const noteLines=n=>String(n||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function subLines(b){const d=byId(b.id);if(!d||!d.ct)return[];
+  if(d.ct==='rounds')return (b.sub||[]).map((s,i)=>{const x=byId(s.id);return x?{t:'Round '+(i+1)+': '+x.n,c:x.cu[0]||''}:null}).filter(Boolean);
+  const per=(b.sub||[]).length?Math.round(b.min/(b.sub||[]).length):0;
+  return (b.sub||[]).map(s=>{const x=byId(s.id);return x?{t:s.lab+': '+x.n+(per?' ('+per+' min)':''),c:x.p}:null}).filter(Boolean)}
+function sheetTag(p){const f=(p.focus||[]).map(k=>SK[k]&&SK[k][1]).filter(Boolean).slice(0,2);return f.length?'Focus: '+f.join(' & '):phaseOf(p.phase)[1]}
+function sheetHTML(plan){
+  const pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,b)=>s+b.min,0)+preMin;
+  const Q=QUOTES[qIndex(plan)],names=(plan.present||[]).filter(n=>S.set.roster.includes(n)),AI=AGEINFO(plan.age);
+  let off=preMin,n=0;
+  const cards=plan.blocks.map(b=>{const d=byId(b.id);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=b.min;const sub=subLines(b),nl=noteLines(b.note);
+    return `<article class="sd"><h3><span class="sd-n">${n}.</span> ${esc(blockTitle(b))} <small>(${t}${b.min} min)</small></h3>
+     ${d.x?'':sub.length?`<ul class="sd-sub">${sub.map(x=>`<li><b>${esc(x.t)}</b>${x.c?` <span>${esc(x.c)}</span>`:''}</li>`).join('')}</ul>`:`<ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}`}
+     ${nl.length?(nl.length>1?`<ol class="sd-note">${nl.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="sd-note">${esc(nl[0])}</p>`):''}
+     ${d.x||d.ct==='stations'?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`}).join('');
+  return `<div class="sheet"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Practice Plan</h1><div class="sh-sub">${esc(fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase())} · ${tot} MIN · ${envLabel(plan.env).toUpperCase()} · ${esc(ageLabel(plan.age).toUpperCase())}</div><div class="sh-sub2">${esc(sheetTag(plan))}</div></div><div></div></div>
+   <div class="sh-quote">“${esc(Q[0])}” <b>— ${esc(Q[1])}</b></div>
+   <div class="sh-body"><aside class="sh-side">${pre.length?`<h4>Pre-practice (${preMin} min)</h4><ol>${pre.map(p=>`<li><span>${esc(byId(p.id).n)}</span><b> · ${esc(p.r)} reps</b></li>`).join('')}</ol>`:''}
+    <h4>Today's athletes</h4>${names.length?`<ul class="sh-ath">${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sh-none">No athletes marked present</p>'}
+    <h4>Setup</h4><ul class="sh-ath"><li>${envLabel(plan.env)} practice</li><li>${esc(ageLabel(plan.age))}: ${esc(AI.f)}</li><li>Pitch Smart daily max: ${AI.pc} pitches</li></ul>
+    ${plan.note?`<h4>Notes</h4><p>${esc(plan.note)}</p>`:''}</aside>
+   <div class="sh-drills">${cards||'<p>No drills yet.</p>'}</div></div></div>`;
+}
+const SHEET_CSS=`.sheet{background:#fbfaf6;color:#1d2433;padding:26px 30px 30px;font:400 13px/1.45 Barlow,Arial,sans-serif;border-radius:6px;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h1{font:700 30px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0;color:#14213d}
+.sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding-bottom:12px;border-bottom:2px solid #14213d}
+.sh-team{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#14213d;text-transform:uppercase}
+.sh-t{text-align:center}.sh-sub{font:700 11px/1.3 Barlow,Arial,sans-serif;letter-spacing:.1em;color:#b3261e;margin-top:8px}.sh-sub2{font:600 12px Barlow,Arial,sans-serif;color:#4a5568;margin-top:3px}
+.sh-quote{margin:16px 0 18px;padding:10px 16px;border-left:3px solid #b3261e;border-right:3px solid #b3261e;background:#fff;font-style:italic;text-align:center}
+.sh-quote b{font-style:normal;color:#b3261e}
+.sh-body{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px}
+.sh-side h4{font:700 15px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;border-bottom:2px solid #14213d;margin:0 0 8px;padding-bottom:3px;color:#14213d}
+.sh-side ol{margin:0 0 20px;padding-left:22px}.sh-side li{margin-bottom:6px}.sh-side ol li::marker{color:#b3261e;font-weight:700}
+.sh-side li b{white-space:nowrap;color:#14213d}.sh-ath{margin:0 0 20px;padding-left:18px}.sh-none{font-style:italic;color:#8a8f99;margin:0 0 20px}
+.sh-drills{columns:2;column-gap:24px}
+.sd{break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;margin:0 0 20px}
+.sd h3{font:700 20px/1.15 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;margin:0 0 6px;color:#14213d}
+.sd h3 small{font:400 13px Barlow,Arial,sans-serif;text-transform:none;color:#4a5568}
+.sd ul,.sd ol{margin:0 0 8px;padding-left:18px}.sd li{margin:2px 0}.sd p{margin:0 0 8px}
+.sd-sub li span{color:#4a5568}.sd-cue{color:#14213d}
+.sd-fig{background:#fff;border:1px solid #e3ddd0;border-radius:6px;padding:6px}.sd-fig svg{display:block;width:100%;height:auto}
+.sd-note{background:#fdeceb;padding:4px 8px 4px 24px;border-radius:4px}p.sd-note{padding-left:8px}
+.handout h2{font:700 26px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;color:#14213d;margin:0}
+.handout .hd-cues{background:#fff;border-left:3px solid #b3261e;padding:8px 14px 8px 30px;margin:14px 0}
+.handout .hd-grid{columns:2;column-gap:24px}
+.handout table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}.handout th{background:#14213d;color:#fff;text-align:left;padding:5px 7px}.handout td{border-bottom:1px solid #d9d4c7;padding:5px 7px;vertical-align:top}
+@media (max-width:760px){.sh-body{grid-template-columns:1fr}.sh-drills,.handout .hd-grid{columns:1}.sh-head{grid-template-columns:1fr}.sheet{padding:18px 14px}}
+@media print{.sh-drills,.handout .hd-grid{columns:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}.sd{display:block;margin-bottom:14px}.sh-head,.sh-quote{break-after:avoid}}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+SHEET_CSS+'</style>');
+
+/* ---------- Word export (.docx built in the page) ---------- */
+let CRCT;
+function crc32(b){if(!CRCT){CRCT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files,type){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f[0]),d=typeof f[1]==='string'?enc.encode(f[1]):f[1],crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length});
+  const cs=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[new Uint8Array(e.buffer)]),{type});
+}
+const XE=v=>String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function newDoc(){
+  const links=[],imgs=[];
+  const D={
+    R:(t,o)=>{o=o||{};return `<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${XE(t)}</w:t></w:r>`},
+    P:(runs,o)=>{o=o||{};return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.shade?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>`:''}<w:spacing w:before="${o.before||0}" w:after="${o.after==null?60:o.after}"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}${o.center?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`},
+    H:(url,t)=>{links.push(url);return `<w:hyperlink r:id="rIdL${links.length}"><w:r><w:rPr><w:color w:val="1C4FD6"/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">${XE(t)}</w:t></w:r></w:hyperlink>`},
+    img:(bytes,wIn,hIn)=>{imgs.push(bytes);const n=imgs.length,cx=Math.round(wIn*914400),cy=Math.round(hIn*914400);
+      return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Picture ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdI${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`},
+    table:(W,rows,o)=>{o=o||{};const bd=o.plain?'none':'single';
+      const cell=(w,c,fill)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}</w:tcPr>${c||'<w:p/>'}</w:tc>`;
+      return `<w:tbl><w:tblPr><w:tblW w:w="${W.reduce((a,x)=>a+x,0)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(x=>`<w:${x} w:val="${bd}" w:sz="4" w:space="0" w:color="BBC4D3"/>`).join('')}</w:tblBorders><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r,ri)=>`<w:tr>${ri===0&&o.head?'<w:trPr><w:tblHeader/></w:trPr>':''}${r.map((c,ci)=>cell(W[ci],c,ri===0&&o.head?'14213D':'')).join('')}</w:tr>`).join('')}</w:tbl>`},
+    brk:()=>'<w:p><w:r><w:br w:type="page"/></w:r></w:p>',
+    build:body=>{
+      const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+      return zipStore([
+        ['[Content_Types].xml',hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+        ['_rels/.rels',hd+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}officeDocument" Target="word/document.xml"/></Relationships>`],
+        ['word/_rels/document.xml.rels',hd+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}styles" Target="styles.xml"/>${links.map((u,i)=>`<Relationship Id="rIdL${i+1}" Type="${RL}hyperlink" Target="${XE(u)}" TargetMode="External"/>`).join('')}${imgs.map((x,i)=>`<Relationship Id="rIdI${i+1}" Type="${RL}image" Target="media/image${i+1}.png"/>`).join('')}</Relationships>`],
+        ['word/styles.xml',hd+`<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+        ['word/document.xml',hd+`<w:document ${ns}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1008" w:right="1008" w:bottom="1008" w:left="1008" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+      ].concat(imgs.map((x,i)=>['word/media/image'+(i+1)+'.png',x])),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }};
+  return D;
+}
+function svgPng(svg,w,h){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('png')),'image/png')};img.onerror=()=>rej(new Error('svg'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+async function dgImg(D,spec,wIn){const svg=dgSVG(spec,{exp:1,w:1000}),m=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),r=m?(+m[2])/(+m[1]):.6;try{const png=await svgPng(svg,1000,Math.round(1000*r));return D.img(png,wIn,+(wIn*r).toFixed(2))}catch(e){return''}}
+async function planDocx(plan){
+  const D=newDoc(),R=D.R,P=D.P,b=[],pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,x)=>s+x.min,0)+preMin;
+  const Q=QUOTES[qIndex(plan)],names=(plan.present||[]).filter(n=>S.set.roster.includes(n)),AI=AGEINFO(plan.age);
+  if(S.set.team)b.push(P(R(S.set.team.toUpperCase(),{b:1,sz:24,c:'14213D'}),{after:0}));
+  b.push(P(R('PRACTICE PLAN',{b:1,sz:40,c:'14213D'}),{center:1,after:20}));
+  b.push(P(R([fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase(),tot+' MIN',envLabel(plan.env).toUpperCase(),ageLabel(plan.age).toUpperCase()].join('  ·  '),{b:1,sz:18,c:'B3261E'}),{center:1,after:20}));
+  b.push(P(R(sheetTag(plan),{sz:20,c:'4A5568'}),{center:1,after:140}));
+  b.push(P(R('“'+Q[0]+'” ',{i:1})+R('— '+Q[1],{b:1,c:'B3261E'}),{center:1,after:200}));
+  const H=t=>P(R(t,{b:1,sz:22,c:'14213D'}),{before:160,after:60});
+  let side='';
+  if(pre.length){side+=P(R('PRE-PRACTICE ('+preMin+' MIN)',{b:1,sz:22,c:'14213D'}),{after:60});pre.forEach((p,i)=>{side+=P(R((i+1)+'. ',{b:1,c:'B3261E'})+R(byId(p.id).n)+R(' · '+p.r+' reps',{b:1}),{after:40})})}
+  side+=H("TODAY'S ATHLETES")+(names.length?names.map(x=>P(R(x),{after:20})).join(''):P(R('No athletes marked present',{i:1,c:'8A8F99'}),{after:20}));
+  side+=H('SETUP')+[envLabel(plan.env)+' practice',ageLabel(plan.age)+': '+AI.f,'Pitch Smart daily max: '+AI.pc+' pitches'].map(x=>P(R(x),{after:20})).join('');
+  if(plan.note)side+=H('NOTES')+P(R(plan.note),{after:20});
+  let main='',off=preMin,n=0;
+  for(const x of plan.blocks){const d=byId(x.id);if(!d)continue;n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=x.min;
+    main+=P(R(n+'. '+blockTitle(x).toUpperCase(),{b:1,sz:26,c:'14213D'})+R('  ('+t+x.min+' min)',{sz:20,c:'4A5568'}),{before:n>1?200:0,after:60,keep:1});
+    const sub=subLines(x);
+    if(sub.length)sub.forEach(s=>{main+=P(R('•  '+s.t,{b:1})+(s.c?R('  '+s.c,{c:'4A5568'}):''),{ind:200,after:20,keep:1})});
+    else if(!d.x){d.h.forEach(z=>{main+=P(R('•  '+z.replace(/\.$/,'')),{ind:200,after:20,keep:1})});if(d.cu.length)main+=P(R('Coach it: ',{b:1})+R(d.cu.join(' ')),{after:40,keep:1})}
+    noteLines(x.note).forEach((z,i,a)=>{main+=P(R(a.length>1?(i+1)+'. ':'Note: ',{b:1})+R(z),{shade:'FDECEB',keep:1,after:0})});
+    if(!d.x&&d.ct!=='stations'){const g=dgFor(d);if(g)main+=P(await dgImg(D,g,4.4),{before:60,after:60})}}
+  b.push(D.table([2700,7500],[[side,main||P(R('No drills yet.'))]],{plain:1}));
+  b.push(P(R('After practice',{b:1,sz:24}),{before:320,keep:1}));
+  ['Went well','Still needs work','Notes for next practice'].forEach(t=>{b.push(P(R(t+':',{b:1}),{before:140,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'}),{after:0,keep:1}))});
+  return D.build(b);
+}
+async function saveFile(blob,fn,msg){
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data:blob});toast(msg||'Saved. Open it in Word.')}catch(e){if(!e||e.code!=='declined')toast('Could not save the file here.')}return}
+  if(window.claude){toast('Saving files is not available in this view.');return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(msg||'Downloaded. Open it in Word.');
+}
+function printHTML(inner,title){const doc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"><style>body{margin:0;background:#fff}${SHEET_CSS}@page{size:letter;margin:.35in}@media print{.sheet{padding:0;background:#fff}}</style></head><body>${inner}</body></html>`;return new Blob([doc],{type:'text/html'})}
+
+/* ---------- handouts data ---------- */
+const POS9=['P','C','1B','2B','SS','3B','LF','CF','RF'];
+const HDEF={
+ cues:{},
+ bunt:[
+  {n:'Nobody on',dg:0,r:{P:'Field bunts in front of the mound. Listen to the catcher.',C:'Field bunts in front of the plate; call the base.','1B':'Charge on the bunt; field the first-base side.','2B':'Cover first base.',SS:'Cover second base.','3B':'Charge on the bunt; field the third-base side.',LF:'Back up third.',CF:'Back up second.',RF:'Back up first.'}},
+  {n:'Runner on 1st (sacrifice)',dg:1,r:{P:'Break toward the plate; field bunts in front of the mound.',C:'Field bunts in front of the plate. Call the base: "One!" or "Two!"','1B':'Hold the runner, then charge on the bunt.','2B':'Cover first base.',SS:'Cover second base.','3B':'Charge; field balls on the third-base side.',LF:'Back up third.',CF:'Back up second.',RF:'Back up first.'}},
+  {n:'Runner on 2nd, or 1st and 2nd',dg:2,r:{P:'Break toward the third-base line; field anything you can reach.',C:'Field bunts in front of the plate; call the base. "Three!" only if it is a sure out.','1B':'Charge hard; field the first-base side.','2B':'Cover first base.',SS:'Hold the runner at second, then cover second.','3B':'Read the pitcher: if he can field it, get back to cover third.',LF:'Back up third.',CF:'Back up second.',RF:'Back up first.'}},
+  {n:'Runner on 3rd (squeeze)',dg:3,r:{P:'Field it and glove-flip or underhand home if close; otherwise take the out at first.',C:'Stay home. Call it: "Home!" or "One!" Take the throw and tag.','1B':'Charge; field the first-base side.','2B':'Cover first base.',SS:'Cover third base.','3B':'Charge; field the third-base side.',LF:'Back up third.',CF:'Cover second.',RF:'Back up first.'}}],
+ relays:[
+  ['Single to LF or CF, bases empty','Second','None; SS takes it at second','SS: 2B · 1B: 1B · 3B: 3B · C: home','2B backs up second'],
+  ['Single to RF, bases empty','Second','None; 2B takes it at second','2B: 2B · 1B: 1B · 3B: 3B · C: home','SS backs up second'],
+  ['Single to LF, runner on 1st','Third','SS lines up to third','2B: 2B · 3B: 3B · 1B: 1B','P backs up third'],
+  ['Single to CF or RF, runner on 1st','Third','SS lines up to third','2B: 2B · 3B: 3B · 1B: 1B','P backs up third'],
+  ['Single, runner on 2nd (play at the plate)','Home','From LF: 3B cuts · From CF/RF: 1B cuts','SS: 3B · 2B: 2B · C: home','P backs up home'],
+  ['Double down the LF line or LF–CF gap','Third or home','SS is the relay; 2B trails about 30 ft behind','1B: trails runner to 2B · 3B: 3B · C: home','P backs up third or home'],
+  ['Double down the RF line or RF–CF gap','Third or home','2B is the relay; SS trails','1B: 2B after the runner passes · 3B: 3B · C: home','P backs up third or home'],
+  ['Fly ball, runner tagging from 3rd','Home','From LF: 3B cuts · From CF/RF: 1B cuts','C: home · SS/2B: cover bases','P backs up home']],
+ relaysNote:'A common starting point. Edit each row to match how you teach it. The catcher (or the base being thrown to) makes the call: "Cut 2," "Cut 3," "Relay," or nothing to let it go.',
+ signsIntro:'We use an indicator system. A sign only counts if it comes right after the indicator. The wipe-off cancels everything. Look at the coach before every pitch, and say nothing out loud.',
+ indicator:'Touch the bill of the cap',
+ off:[['Take',''],['Sacrifice bunt',''],['Bunt for a hit',''],['Steal',''],['Delayed steal',''],['Hit and run',''],['Suicide squeeze',''],['Safety squeeze',''],['Fake bunt & slash',''],['Wipe-off','']],
+ def:[['Pickoff to 1st',''],['Pickoff to 2nd (daylight)',''],['Pitchout',''],['1st & 3rd: throw through',''],['1st & 3rd: middle infielder cuts and throws home',''],['1st & 3rd: arm fake to third',''],['Bunt coverage: standard',''],['Bunt coverage: crash (wheel)',''],['Intentional walk','']],
+ home:[['T-90','Arrive (1 hour 30 minutes before the game)'],['T-90 to T-85','Team stretch'],['T-85 to T-75','Team throw (minus starting P + C)'],['T-75 to T-50','BP'],['T-50 to T-30','Full infield/outfield'],['T-30 to T-0','Hydrate, or extra ground balls'],['T-25','Starting P and C start catch play'],['T-15','Pitcher throws pregame bullpen'],['T-5','Pitcher done; coaches meet with umpires']],
+ away:[['T-60','Arrive (1 hour before the game)'],['T-50 to T-30','BP, if available'],['T-30 to T-10','Full infield/outfield, if available'],['T-15','Starting P and C play catch'],['T-5','Start bullpen'],['Top of 1st','Finish bullpen halfway through the top of the first']],
+ pregameNote:'Example for a 1:00 PM home game: arrive 11:30, stretch 11:30–11:35, team throw 11:35–11:45, BP 11:45–12:10, I/O 12:10–12:30. Most away games and tournaments have no BP, no I/O, or neither: show up an hour early and see what is available.'
+};
+const HV=k=>S.handouts[k]!=null?S.handouts[k]:HDEF[k];
+const hk=k=>{if(S.handouts[k]==null)S.handouts[k]=clone(HDEF[k]);return S.handouts[k]};
+const skillCues=k=>{const c=HV('cues');return c[k]||SK[k][2]};
+function skillDrills(k,age,env){return allDrills().filter(d=>!d.ct&&!d.x&&(d.k||[]).includes(k)&&fitsAge(d,age)&&(!env||fitsEnv(d,env)))}
+
+/* ---------- views ---------- */
+const chip=(act,v,label,on,cls,extra)=>`<button class="chip ${on?'on':''} ${cls||''}" data-act="${act}" data-v="${esc(v)}" ${extra||''} aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
+const V={};
+function setupRow(o,act){return `
+  <div class="q"><b>Practice type</b><div class="chips">${chip(act+'env','o','Outdoor (field)',o.env==='o')}${chip(act+'env','i','Indoor (gym, cage, hallway)',o.env==='i')}</div></div>
+  <div class="q"><b>Age level</b><div class="chips">${AGES.map(x=>chip(act+'age',x[0],x[1],+o.age===x[0])).join('')}</div></div>`}
+V.today=function(){
+  const date=ui.date,plan=S.plans[date];
+  let h=`<section class="card"><div class="daybar"><button data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${esc(fmt(date))}${date===TODAY?' <span class="tag n">Today</span>':''}</h2><input type="date" id="datepick" value="${date}" aria-label="Pick a date"><button data-act="day" data-v="1" aria-label="Next day">›</button></div>
+   <div class="row small"><label class="f" style="flex:1;min-width:200px">Team name<input type="text" id="teamname_in" value="${esc(S.set.team)}" placeholder="Shown on printed plans"></label></div></section>`;
+  if(plan&&!ui.rebuild)return h+planView(plan);
+  const o=ui.ci||(ui.ci={env:plan?plan.env:S.set.env,age:plan?plan.age:S.set.age,phase:plan?plan.phase:S.set.phase,minutes:plan?plan.minutes:S.set.minutes,start:plan?plan.start:S.set.start,focus:plan?clone(plan.focus):[],stations:S.set.stations,fcat:'hit'});
+  const ph=phaseOf(o.phase),AI=AGEINFO(o.age);
+  h+=`<section class="card"><div class="eyebrow">Before I build it</div><h3>Practice check-in</h3>
+   ${setupRow(o,'ci')}
+   <p class="small muted">${esc(ageLabel(o.age))}: ${esc(AI.f)} · Pitch Smart daily max ${AI.pc} pitches. Drills above this age are hidden.</p>
+   <div class="q"><b>Time of year</b><div class="chips">${PHASES.map(p=>chip('ciphase',p[0],p[1],o.phase===p[0])).join('')}</div><p class="small muted">${esc(ph[2])}</p></div>
+   <div class="grid2"><label class="f">Minutes<input type="number" id="ci_min" min="30" max="240" step="5" value="${o.minutes}"></label><label class="f">Start time (optional)<input type="time" id="ci_start" value="${esc(o.start||'')}"></label></div>
+   <div class="q"><b>Station rotation</b><div class="chips">${chip('cist','std','IF · OF · PFPs · C',o.stations==='std')}${chip('cist','run','Baserunning · Bunting · IF · OF',o.stations==='run')}</div></div>
+   <div class="q"><b>Focus today (optional): pick the skills to work on</b>
+    <div class="chips">${CATS.filter(c=>!['class'].includes(c[0])).map(c=>chip('cifcat',c[0],c[1],o.fcat===c[0])).join('')}</div>
+    <div class="chips">${SKBYCAT(o.fcat).map(k=>chip('cifocus',k,SK[k][1],o.focus.includes(k),'g')).join('')}</div>
+    ${o.focus.length?`<p class="small">Selected: ${o.focus.map(k=>`<span class="tag g">${esc(SK[k][1])}</span>`).join(' ')} <button class="ghost sm" data-act="ciclear">Clear</button></p>`:''}</div>
+   <label class="f">Note for today (optional)<input type="text" id="ci_note" value="${esc(o.note||'')}" placeholder="Example: field is wet, two catchers out"></label>
+   <div class="row"><button class="pri big" data-act="build">Build practice plan</button><button data-act="blank">Start from a blank plan</button>${plan?'<button data-act="cancelRebuild">Keep current plan</button>':''}</div></section>`;
+  return h;
+};
+const pkChips=[['','All'],['fav','My favorites'],['pre','Pre-practice reps']].concat(CATS);
+function pickerList(plan){
+  const q=(ui.dq||'').toLowerCase().trim(),c=ui.cat,k=ui.skill,inP=new Set(plan.blocks.map(b=>b.id).concat((plan.pre||[]).map(p=>p.id)));
+  let ds=allDrills().filter(d=>!d.x&&fb(d.id).rating!=='ban'&&(ui.allAges||fitsAge(d,plan.age)));
+  if(c==='pre')ds=ds.filter(d=>d.rp);else if(c==='fav')ds=ds.filter(d=>fb(d.id).fav||fb(d.id).rating==='great');else if(c)ds=ds.filter(d=>d.c===c);
+  if(k)ds=ds.filter(d=>(d.k||[]).includes(k));
+  if(q)ds=ds.filter(d=>(d.n+' '+CATN[d.c]+' '+(d.k||[]).map(x=>SK[x]?SK[x][1]:'').join(' ')).toLowerCase().includes(q));
+  ds.sort((a,b)=>(fitsEnv(b,plan.env)-fitsEnv(a,plan.env))||((fb(b.id).fav?1:0)-(fb(a.id).fav?1:0))||((b.src?1:0)-(a.src?1:0))||a.n.localeCompare(b.n));
+  return ds.map(d=>{const off=!fitsEnv(d,plan.env);return `<div class="pk ${inP.has(d.id)?'in':''} ${off?'off':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(d.n)}</span><span class="pk-m">${d.src?'<span class="tag hi">Ours</span> ':''}${off?`<span class="tag w">${d.env==='o'?'Outdoor only':'Indoor only'}</span> `:''}${esc(CATN[d.c])} · ${d.ct?'':d.m+'m'}</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`}).join('')||'<p class="small muted">No drills match.</p>';
+}
+const ktags=d=>(d.k||[]).slice(0,3).map(k=>`<span class="tag">${esc(SK[k]?SK[k][1]:k)}</span>`).join('');
+function subEditor(plan,b,i){const d=byId(b.id);
+  if(d.ct==='rounds'){const opts=allDrills().filter(x=>x.c==='hit'&&!x.ct&&(x.w||'').includes(d.sw)&&fitsAge(x,plan.age));
+    return `<div class="q"><b class="small">Rounds</b>${(b.sub||[]).map((s,j)=>`<div class="row subrow"><span class="bn">${j+1}</span><select data-sub="${i}:${j}" aria-label="Round ${j+1} drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove round">×</button></div>`).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a round</button></div></div>`}
+  const per=(b.sub||[]).length?Math.round(b.min/b.sub.length):0;
+  return `<div class="q"><b class="small">Stations (${(b.sub||[]).length} × ${per} min)</b>${(b.sub||[]).map((s,j)=>{const opts=allDrills().filter(x=>x.c===s.cat&&!x.ct&&!x.x&&fitsAge(x,plan.age));return `<div class="row subrow"><input type="text" class="slab" data-slab="${i}:${j}" value="${esc(s.lab)}" aria-label="Station name"><select data-scat="${i}:${j}" aria-label="Station area">${CATS.filter(c=>c[0]!=='class').map(c=>`<option value="${c[0]}" ${c[0]===s.cat?'selected':''}>${esc(c[1])}</option>`).join('')}</select><select data-sub="${i}:${j}" aria-label="Station drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}${fitsEnv(x,plan.env)?'':' (other setting)'}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove station">×</button></div>`}).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a station</button></div></div>`;
+}
+function blockRow(plan,b,i){
+  const d=byId(b.id);if(!d)return'';const f=fb(d.id),open=ui.bopen===i,off=!fitsEnv(d,plan.env),young=!fitsAge(d,plan.age);
+  let h=`<li class="brow ${f.rating==='ban'?'banned':''}" tabindex="0" data-blk="${i}" aria-label="${esc(blockTitle(b))}. Press space for a similar drill."><span class="hdl" data-drag="blk" data-i="${i}" title="Drag to reorder">⠿</span><span class="bn">${i+1}</span>
+   <div class="bmain">${d.x?`<input type="text" value="${esc(b.label||d.n)}" data-blabel="${i}" aria-label="Name of this block">`:`<button class="bname" data-act="bopen" data-v="${i}" aria-expanded="${open}">${esc(blockTitle(b))} <span aria-hidden="true">✎</span></button>`}
+    <div class="row small"><label class="row bmin"><input type="number" class="bnum" min="1" max="120" value="${b.min}" data-bmin="${i}" aria-label="Minutes"> min</label>${d.x?'':`<span class="tag n">${esc(CATN[d.c])}</span>`}${d.src?'<span class="tag hi">Our drill</span>':''}${off?`<span class="tag w">${d.env==='o'?'Outdoor only':'Indoor only'}</span>`:''}${young?'<span class="tag b">Older ages</span>':''}${b.why?`<span class="tag g">${esc(b.why)}</span>`:''}${f.rating==='great'?'<span class="tag g">Works for us</span>':''}${f.rating==='meh'?'<span class="tag w">Did not work well</span>':''}</div>
+    ${d.ct&&!open?`<div class="small muted">${subLines(b).map(x=>esc(x.t)).join(' · ')}</div>`:''}</div>
+   <button class="sm xbtn" data-act="rm" data-i="${i}" aria-label="Remove ${esc(blockTitle(b))}">×</button>`;
+  if(open&&!d.x)h+=`<div class="bdet">
+     <div class="bdet-grid"><div><p class="pi"><b>Purpose</b>${esc(d.p)}</p>${d.ct?subEditor(plan,b,i):`<ol class="small">${d.h.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.cu.length?`<p class="small"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}<div class="row small">${ktags(d)}</div>${d.eq?`<p class="small"><b>Equipment:</b> ${esc(d.eq)}</p>`:''}`}
+      ${d.ct==='stations'?'':`<p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${f.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p>`}</div>
+      ${d.ct==='stations'?'':`<div class="bdet-fig">${drillVisual(d)}</div>`}</div>
+     <label class="f small">${d.id==='coachbp'?'Rounds (one per line)':'Notes for this block (one per line)'}<textarea data-bnote="${i}" rows="3">${esc(b.note||'')}</textarea></label>
+     ${d.ct?'':`<div class="acts"><button class="sm" data-act="swap" data-i="${i}">Swap for a similar drill</button><label class="small row">Your video link <input type="url" data-flink="${d.id}" value="${esc(f.link||'')}" placeholder="https://…" style="min-width:200px"></label></div>
+     <div class="acts"><span class="small muted">How did it go?</span>${chip('rate',d.id+':great','Worked great',f.rating==='great','g')}${chip('rate',d.id+':meh','Did not work well',f.rating==='meh','w')}${chip('rate',d.id+':ban','Never run again',f.rating==='ban','b')}</div>`}</div>`;
+  return h+'</li>';
+}
+function planView(plan){
+  const pre=plan.pre||[],preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,b)=>s+b.min,0)+preMin,roster=S.set.roster,pres=plan.present||[];
+  const offN=plan.blocks.filter(b=>{const d=byId(b.id);return d&&!fitsEnv(d,plan.env)}).length;
+  let h=`<section class="card"><div class="row spread"><div class="stack"><div class="eyebrow">${envLabel(plan.env)} · ${esc(ageLabel(plan.age))} · ${esc(phaseOf(plan.phase)[1])} · ${tot} min total</div>
+    <h3>${esc(sheetTag(plan))}</h3>${plan.note?`<p class="small muted">${esc(plan.note)}</p>`:''}</div>
+    <div class="row"><button class="pri big" data-act="viewPlan">View my practice</button><button data-act="rebuild">Rebuild</button></div></div>
+    <div class="row"><div class="chips">${chip('penv','o','Outdoor',plan.env==='o')}${chip('penv','i','Indoor',plan.env==='i')}</div><label class="row small">Age <select id="page" aria-label="Age level">${AGES.map(x=>`<option value="${x[0]}" ${+plan.age===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label><label class="row small">Start <input type="time" id="pstart" value="${esc(plan.start||'')}"></label></div>
+    ${offN?`<p class="note">${offN} ${offN===1?'drill does':'drills do'} not fit a${plan.env==='i'?'n indoor':'n outdoor'} practice. Press Swap on ${offN===1?'it':'them'}, or Rebuild.</p>`:''}</section>
+   <div class="bld"><section class="card pk-panel" aria-label="Add drills"><h3>Add drills</h3>
+    <button class="dash" data-act="talk">+ Add a team talk or break</button>
+    <input type="search" id="dsearch" placeholder="Search drills…" value="${esc(ui.dq||'')}" aria-label="Search drills">
+    <div class="chips pk-chips">${pkChips.map(x=>chip('pcat',x[0],x[1],ui.cat===x[0])).join('')}</div>
+    ${ui.cat&&SKBYCAT(ui.cat).length?`<div class="chips pk-chips"><span class="small muted">Skill:</span>${chip('pskill','','Any',!ui.skill)}${SKBYCAT(ui.cat).map(k=>chip('pskill',k,SK[k][1],ui.skill===k,'g')).join('')}</div>`:''}
+    <label class="row small"><input type="checkbox" id="allages" ${ui.allAges?'checked':''}> Show drills for older ages</label>
+    <div class="pklist" id="pklist">${pickerList(plan)}</div><p class="small muted">Click a drill to add it${ui.cat==='pre'?' to pre-practice':''}. ☆ marks a favorite. "Ours" = from your drill folder.</p></section>
+   <section class="card"><div class="row spread"><h3>Practice drills</h3><span class="small muted">${tot} min</span></div>
+    <p class="hint">Drag <b>⠿</b> to reorder. Click a drill's name for details, diagram, rounds or stations. Focus a drill and press <kbd>Space</kbd> for a similar one.</p>
+    <div class="pre-box"><div class="row spread"><b>Pre-practice</b><label class="row small">Minutes <input type="number" class="bnum" data-premin="1" min="0" max="45" value="${+plan.preMin||0}"></label></div>
+     <ol class="bl" data-list="pre">${pre.map((p,i)=>{const d=byId(p.id);return d?`<li class="brow pre"><span class="hdl" data-drag="pre" data-i="${i}" title="Drag to reorder">⠿</span><span class="bn">${i+1}</span><span class="bmain"><span class="bname plain">${esc(d.n)}</span></span><span class="row small"><input type="number" class="bnum" min="1" max="50" value="${esc(p.r)}" data-preps="${i}" aria-label="Reps for ${esc(d.n)}"> reps<button class="sm xbtn" data-act="preRm" data-v="${i}" aria-label="Remove ${esc(d.n)}">×</button></span></li>`:''}).join('')}</ol>
+     <div class="row">${pre.length?'':'<span class="small muted">No pre-practice reps.</span>'}<button class="sm" data-act="preUsual">Use my usual pre-practice</button>${pre.length?'<button class="sm ghost" data-act="preSave">Save this as my usual</button>':''}<button class="sm ghost" data-act="pcat" data-v="pre">Add reps</button></div></div>
+    <ol class="bl" data-list="blk">${plan.blocks.map((b,i)=>blockRow(plan,b,i)).join('')||'<li class="small muted">No drills yet. Pick some on the left.</li>'}</ol>
+    <div class="q"><b>Who's here today</b>${roster.length?`<div class="chips">${roster.map(p=>chip('present',p,p,pres.includes(p))).join('')}</div><div class="row"><button class="sm ghost" data-act="presAll">Everyone</button><button class="sm ghost" data-act="presNone">Nobody</button></div>`:''}
+     <details><summary>${roster.length?'Edit roster':'Add your roster'}</summary><textarea id="roster" rows="5" placeholder="One player per line">${esc(roster.join('\n'))}</textarea><button class="sm" data-act="rosterSave">Save roster</button></details></div>
+    <label class="f small">Note on the printed plan<input type="text" id="pnote" value="${esc(plan.note||'')}"></label>
+    <div class="row" style="margin-top:6px"><button class="pri big" data-act="viewPlan">View my practice</button><button data-act="word">Download for Word</button><button data-act="copy">Copy as text</button><button class="ghost" data-act="delPlan">Delete this plan</button></div></section></div>`;
+  return h;
+}
+V.sheet=function(){
+  const d=ui.date,plan=S.plans[d];
+  const bar=`<div class="daybar"><button data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${esc(fmt(d))}</h2><button data-act="day" data-v="1" aria-label="Next day">›</button></div>`;
+  if(!plan)return `<section class="card noprint">${bar}<p class="muted">No practice planned for this day.</p><div class="row"><a href="#today"><button class="pri">Plan a practice</button></a></div></section>`;
+  return `<section class="card noprint"><div class="row spread">${bar}<div class="row"><a href="#today"><button>Change drills</button></a><button data-act="quote">New quote</button><button data-act="print">Print</button><button data-act="sheetFile">Download to print</button><button class="pri" data-act="word">Download for Word</button></div></div></section><div class="sheet-wrap">${sheetHTML(plan)}</div>`;
+};
+
+/* ----- handouts ----- */
+function skillHandoutHTML(k,age){
+  const cues=skillCues(k),ds=skillDrills(k,age);
+  return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>${esc(SK[k][1])}</h1><div class="sh-sub">${esc(CATN[SK[k][0]].toUpperCase())} · ${esc(ageLabel(age).toUpperCase())} · PLAYER HANDOUT</div></div><div></div></div>
+   <h4 style="margin:16px 0 0;font:700 16px 'Barlow Condensed',Arial;text-transform:uppercase">What we look for</h4><ul class="hd-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+   <div class="hd-grid">${ds.map(d=>`<article class="sd"><h3>${esc(d.n)} <small>(${d.env==='b'?'indoor or outdoor':d.env==='i'?'indoor':'outdoor'})</small></h3><ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}${d.ct?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`).join('')||'<p>No drills for this skill at this age yet.</p>'}</div></div>`;
+}
+function buntHandoutHTML(){const B=HV('bunt');return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Bunt Coverages</h1><div class="sh-sub">PLAYER HANDOUT</div></div><div></div></div>
+  <div class="hd-grid">${B.map(s=>`<article class="sd"><h3>${esc(s.n)}</h3><div class="sd-fig">${dgSVG(buntDG(s.dg))}</div><table><tr><th>Pos</th><th>Job</th></tr>${POS9.map(p=>`<tr><td><b>${p}</b></td><td>${esc(s.r[p]||'')}</td></tr>`).join('')}</table></article>`).join('')}</div></div>`}
+function tableHandout(title,head,rows,note){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>${esc(title)}</h1><div class="sh-sub">PLAYER HANDOUT</div></div><div></div></div>${note?`<p style="margin-top:14px">${esc(note)}</p>`:''}<table><tr>${head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c):`<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</table></div>`}
+function signsHandoutHTML(){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Signs</h1><div class="sh-sub">PLAYER HANDOUT · KEEP THIS PRIVATE</div></div><div></div></div><p style="margin-top:14px">${esc(HV('signsIntro'))}</p><p><b>Indicator:</b> ${esc(HV('indicator'))}</p><div class="hd-grid"><div class="sd"><h3>Offense</h3><table><tr><th>Play</th><th>Sign</th></tr>${HV('off').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div><div class="sd"><h3>Defense</h3><table><tr><th>Play</th><th>Sign</th></tr>${HV('def').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div></div></div>`}
+function pregameHandoutHTML(){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Pregame Structure</h1><div class="sh-sub">T = GAME TIME</div></div><div></div></div><p style="margin-top:14px">${esc(HV('pregameNote'))}</p><div class="hd-grid"><div class="sd"><h3>Home games</h3><table><tr><th>When</th><th>What</th></tr>${HV('home').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div><div class="sd"><h3>Away games</h3><table><tr><th>When</th><th>What</th></tr>${HV('away').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div></div></div>`}
+function currentHandoutHTML(){const v=ui.hv;return v==='skill'?skillHandoutHTML(ui.hskill,S.set.age):v==='bunt'?buntHandoutHTML():v==='relays'?tableHandout('Cuts & Relays',['Situation','Throw to','Cutoff / relay','Who covers','Backups'],HV('relays'),HV('relaysNote')):v==='signs'?signsHandoutHTML():pregameHandoutHTML()}
+const editRows=(key,cols,widths)=>`<div class="scroll"><table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th></th></tr>${HV(key).map((r,i)=>`<tr>${r.map((c,j)=>`<td${widths?` style="width:${widths[j]}"`:''}><textarea class="cell" rows="2" data-hrow="${key}" data-i="${i}" data-j="${j}" aria-label="${esc(cols[j])}">${esc(c)}</textarea></td>`).join('')}<td><button class="sm" data-act="hDel" data-v="${key}:${i}">Delete</button></td></tr>`).join('')}</table></div><div class="row"><button class="sm" data-act="hAdd" data-v="${key}:${cols.length}">Add a row</button><button class="sm ghost" data-act="hReset" data-v="${key}">Reset to the starting version</button></div>`;
+V.handouts=function(){
+  const tabs=[['skill','Skill handouts'],['bunt','Bunt coverages'],['relays','Cuts & relays'],['signs','Signs'],['pregame','Pregame structure']];
+  let h=`<section class="card noprint"><div class="row spread"><h2>Player handouts</h2><div class="row"><button class="pri" data-act="hWord">Download this handout for Word</button><button data-act="hPrint">Print</button><button data-act="hFile">Download to print</button></div></div>
+   <p class="small muted">Everything here is a starting point. Edit any text; changes save as you go on this device.</p><div class="chips">${tabs.map(t=>chip('hv',t[0],t[1],ui.hv===t[0])).join('')}</div></section>`;
+  if(ui.hv==='skill'){const k=ui.hskill;
+    h+=`<section class="card noprint"><div class="q"><b>Area</b><div class="chips">${CATS.filter(c=>SKBYCAT(c[0]).length).map(c=>chip('hcat',c[0],c[1],ui.hcat===c[0])).join('')}</div></div>
+     <div class="q"><b>Skill</b><div class="chips">${SKBYCAT(ui.hcat).map(x=>chip('hskill',x,SK[x][1],k===x,'g')).join('')}</div></div>
+     <div class="q"><b>Age level</b><div class="chips">${AGES.map(x=>chip('hage',x[0],x[1],+S.set.age===x[0])).join('')}</div></div>
+     <label class="f">What we look for (one per line)<textarea data-hcues="${k}" rows="4">${esc(skillCues(k).join('\n'))}</textarea></label>
+     <p class="small muted">${skillDrills(k,S.set.age).length} drills for ${esc(SK[k][1].toLowerCase())} at ${esc(ageLabel(S.set.age))}.</p></section>`;
+  }else if(ui.hv==='bunt'){const B=HV('bunt'),s=B[ui.bsit]||B[0];
+    h+=`<section class="card noprint"><div class="chips">${B.map((x,i)=>chip('bsit',i,x.n,ui.bsit===i)).join('')}</div><div class="hgrid"><div>${dgSVG(buntDG(s.dg))}</div><div class="stack">${POS9.map(p=>`<div class="hslot"><span class="tag">${p}</span><textarea class="cell" rows="2" data-bunt="${ui.bsit}:${p}" aria-label="${p} job">${esc(s.r[p]||'')}</textarea></div>`).join('')}<button class="sm ghost" data-act="hReset" data-v="bunt">Reset all bunt coverages</button></div></div></section>`;
+  }else if(ui.hv==='relays'){h+=`<section class="card noprint"><label class="f">Note at the top<textarea data-htext="relaysNote" rows="2">${esc(HV('relaysNote'))}</textarea></label>${editRows('relays',['Situation','Throw to','Cutoff / relay','Who covers','Backups'])}</section>`}
+  else if(ui.hv==='signs'){h+=`<section class="card noprint"><label class="f">How our signs work<textarea data-htext="signsIntro" rows="3">${esc(HV('signsIntro'))}</textarea></label><label class="f">Indicator<input type="text" data-htext="indicator" value="${esc(HV('indicator'))}"></label><h3>Offense</h3>${editRows('off',['Play','Our sign'],['45%','55%'])}<h3>Defense</h3>${editRows('def',['Play','Our sign'],['45%','55%'])}<p class="small muted">Signs are saved only in this browser. Keep the printed copy private.</p></section>`}
+  else{h+=`<section class="card noprint"><label class="f">Note<textarea data-htext="pregameNote" rows="3">${esc(HV('pregameNote'))}</textarea></label><h3>Home games</h3>${editRows('home',['When','What'],['22%','78%'])}<h3>Away games</h3>${editRows('away',['When','What'],['22%','78%'])}<p class="small muted">From your Pre Game Structure. T-90 means 90 minutes before first pitch.</p></section>`}
+  h+=`<div class="eyebrow noprint" style="margin-top:4px">Preview</div><div class="sheet-wrap" id="hprev">${currentHandoutHTML()}</div>`;
+  return h;
+};
+async function handoutDocx(){
+  const D=newDoc(),R=D.R,P=D.P,b=[],v=ui.hv,team=S.set.team?S.set.team+'  ·  ':'';
+  const title=(t,sub)=>{b.push(P(R(t,{b:1,sz:40,c:'14213D'}),{after:0}));b.push(P(R(team+(sub||'Player handout'),{c:'56637B'}),{after:160}))};
+  const th=hs=>hs.map(x=>P(R(x,{b:1,c:'FFFFFF'}),{after:0}));
+  const tbl=(W,head,rows)=>D.table(W,[th(head)].concat(rows.map(r=>r.map((c,i)=>P(R(c,i?{}:{b:1}),{after:0})))),{head:1});
+  if(v==='skill'){const k=ui.hskill;title(SK[k][1],CATN[SK[k][0]]+'  ·  '+ageLabel(S.set.age)+'  ·  Player handout');
+    b.push(P(R('What we look for',{b:1,sz:26}),{keep:1}));skillCues(k).forEach(c=>b.push(P(R('•  '+c),{ind:200,after:20})));
+    for(const d of skillDrills(k,S.set.age)){b.push(P(R(d.n.toUpperCase(),{b:1,sz:24,c:'14213D'})+R('  ('+(d.env==='b'?'indoor or outdoor':d.env==='i'?'indoor':'outdoor')+')',{sz:18,c:'4A5568'}),{before:220,keep:1}));
+      d.h.forEach(z=>b.push(P(R('•  '+z),{ind:200,after:20,keep:1})));if(d.cu.length)b.push(P(R('Coach it: ',{b:1})+R(d.cu.join(' ')),{keep:1}));
+      const g=dgFor(d);if(g)b.push(P(await dgImg(D,g,3.6),{after:60}))}}
+  else if(v==='bunt'){title('Bunt coverages');const B=HV('bunt');
+    for(let i=0;i<B.length;i++){const s=B[i];if(i)b.push(D.brk());b.push(P(R(s.n,{b:1,sz:30,c:'14213D'}),{after:80}));b.push(P(await dgImg(D,buntDG(s.dg),4.6),{center:1}));b.push(tbl([1400,8800],['Pos','Job'],POS9.map(p=>[p,s.r[p]||''])))}}
+  else if(v==='relays'){title('Cuts & relays');b.push(P(R(HV('relaysNote'),{c:'56637B'}),{after:120}));b.push(tbl([2600,1400,2300,2300,1600],['Situation','Throw to','Cutoff / relay','Who covers','Backups'],HV('relays')))}
+  else if(v==='signs'){title('Signs','Player handout  ·  Keep this private');b.push(P(R(HV('signsIntro')),{after:80}));b.push(P(R('Indicator: ',{b:1})+R(HV('indicator')),{after:160}));
+    b.push(P(R('Offense',{b:1,sz:26}),{keep:1}));b.push(tbl([4200,6000],['Play','Our sign'],HV('off')));b.push(P(R('Defense',{b:1,sz:26}),{before:240,keep:1}));b.push(tbl([4200,6000],['Play','Our sign'],HV('def')))}
+  else{title('Pregame structure','T = game time');b.push(P(R(HV('pregameNote'),{c:'56637B'}),{after:120}));b.push(P(R('Home games',{b:1,sz:26}),{keep:1}));b.push(tbl([2200,8000],['When','What'],HV('home')));b.push(P(R('Away games',{b:1,sz:26}),{before:240,keep:1}));b.push(tbl([2200,8000],['When','What'],HV('away')))}
+  return D.build(b);
+}
+
+/* ---------- render & routing ---------- */
+const curPlan=()=>S.plans[ui.date];
+function savePlan(){save();render()}
+function render(){
+  const v=$('#view'),y=window.scrollY,fid=document.activeElement&&document.activeElement.id;
+  v.innerHTML=(V[ui.tab]||V.today)();
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ui.tab||(ui.tab==='sheet'&&a.getAttribute('href')==='#today')));
+  window.scrollTo(0,y);if(fid){const el=document.getElementById(fid);if(el&&el.focus){el.focus();if(el.type==='search'||el.type==='text'){const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}}
+}
+function route(){const h=location.hash.replace('#','');ui.tab=['today','handouts','sheet'].includes(h)?h:'today';render()}
+window.addEventListener('hashchange',route);
+
+function planText(p){let off=+p.preMin||0;const L=[(S.set.team?S.set.team+' — ':'')+'Practice plan, '+fmt(p.date)+' ('+envLabel(p.env)+', '+ageLabel(p.age)+')'];
+  if((p.pre||[]).length)L.push('Pre-practice ('+p.preMin+' min): '+p.pre.map(x=>byId(x.id).n+' x'+x.r).join('; '));
+  p.blocks.forEach((b,i)=>{const t=p.start?clock(p.start,off)+' ':'';off+=b.min;L.push(`${i+1}. ${t}${blockTitle(b)} (${b.min} min)`);subLines(b).forEach(s=>L.push('   - '+s.t));noteLines(b.note).forEach(n=>L.push('   * '+n))});
+  return L.join('\n')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v,p=curPlan(),o=ui.ci;
+  if(a==='day'){ui.date=addDays(ui.date,+v);ui.ci=null;ui.rebuild=false;ui.bopen=null;render();return}
+  if(a.startsWith('ci')&&o){
+    if(a==='cienv')o.env=v;else if(a==='ciage')o.age=+v;else if(a==='ciphase')o.phase=v;else if(a==='cist')o.stations=v;else if(a==='cifcat')o.fcat=v;
+    else if(a==='cifocus'){const i=o.focus.indexOf(v);if(i>=0)o.focus.splice(i,1);else o.focus.push(v)}else if(a==='ciclear')o.focus=[];
+    render();return}
+  if(a==='build'||a==='blank'){o.minutes=clamp(+$('#ci_min').value||120,30,240);o.start=$('#ci_start').value;o.note=$('#ci_note').value.trim();
+    Object.assign(S.set,{env:o.env,age:o.age,phase:o.phase,minutes:o.minutes,start:o.start,stations:o.stations});
+    const old=S.plans[ui.date],np=a==='blank'?{date:ui.date,env:o.env,age:o.age,phase:o.phase,minutes:o.minutes,start:o.start,focus:o.focus,note:o.note,blocks:[],pre:clone(S.pre),preMin:S.preMin,present:[],created:Date.now()}:buildPlan(ui.date,o);
+    if(old&&old.present)np.present=old.present;S.plans[ui.date]=np;ui.rebuild=false;ui.ci=null;ui.bopen=null;savePlan();window.scrollTo(0,0);return}
+  if(a==='rebuild'){ui.rebuild=true;ui.ci=null;render();return}
+  if(a==='cancelRebuild'){ui.rebuild=false;ui.ci=null;render();return}
+  if(a==='viewPlan'){location.hash='sheet';return}
+  if(a==='pcat'){ui.cat=v;ui.skill='';render();return}
+  if(a==='pskill'){ui.skill=v;render();return}
+  if(a==='fav'){setFb(v,{fav:!fb(v).fav});const el=$('#pklist');if(el&&p)el.innerHTML=pickerList(p);return}
+  if(!p&&!['hv','hcat','hskill','hage','bsit','hWord','hPrint','hFile','hDel','hAdd','hReset'].includes(a))return;
+  if(a==='pAdd'){const d=byId(v);if(ui.cat==='pre'||(d.rp&&ui.cat==='pre')){p.pre=p.pre||[];p.pre.push({id:v,r:10});toast('Added to pre-practice')}
+    else{const b={id:v,min:d.m};if(d.ct==='rounds')b.sub=pickRounds({env:p.env,age:p.age,focus:p.focus},p.date,new Set(p.blocks.flatMap(x=>(x.sub||[]).map(s=>s.id))),d.sw,4);if(d.ct==='stations')b.sub=stationSubs({env:p.env,age:p.age,focus:p.focus},p.date,new Set(p.blocks.map(x=>x.id)),S.set.stations);if(v==='coachbp')b.note=bpNote(p);p.blocks.push(b);toast('Added: '+d.n)}
+    savePlan();return}
+  if(a==='talk'){p.blocks.push({id:'talk',min:5,label:'Team talk / water'});savePlan();return}
+  if(a==='bopen'){ui.bopen=ui.bopen===+v?null:+v;render();return}
+  if(a==='rm'){p.blocks.splice(+t.dataset.i,1);ui.bopen=null;savePlan();return}
+  if(a==='swap'){if(!swapBlock(p,+t.dataset.i))toast('No similar drill for this setting and age.');savePlan();return}
+  if(a==='rate'){const [id,r]=v.split(':');setFb(id,{rating:fb(id).rating===r?'':r});render();return}
+  if(a==='subRm'){const [i,j]=v.split(':').map(Number);p.blocks[i].sub.splice(j,1);savePlan();return}
+  if(a==='subAdd'){const b=p.blocks[+v],d=byId(b.id),A={env:p.env,age:p.age,focus:p.focus},used=new Set((b.sub||[]).map(s=>s.id));b.sub=b.sub||[];
+    if(d.ct==='rounds'){const r=pickRounds(A,p.date+b.sub.length,used,d.sw,1);if(r[0])b.sub.push(r[0])}else{const x=pickOne(A,p.date+b.sub.length,used,y=>y.c==='run');b.sub.push({lab:'Baserunning',cat:'run',id:x?x.id:''})}savePlan();return}
+  if(a==='preRm'){p.pre.splice(+v,1);savePlan();return}
+  if(a==='preUsual'){p.pre=clone(S.pre);p.preMin=S.preMin;savePlan();return}
+  if(a==='preSave'){S.pre=clone(p.pre);S.preMin=+p.preMin||0;save();toast('Saved as your usual pre-practice');return}
+  if(a==='penv'){p.env=v;S.set.env=v;savePlan();return}
+  if(a==='present'){p.present=p.present||[];const i=p.present.indexOf(v);if(i>=0)p.present.splice(i,1);else p.present.push(v);savePlan();return}
+  if(a==='presAll'){p.present=S.set.roster.slice();savePlan();return}
+  if(a==='presNone'){p.present=[];savePlan();return}
+  if(a==='rosterSave'){S.set.roster=[...new Set($('#roster').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];savePlan();toast('Roster saved');return}
+  if(a==='delPlan'){if(t.dataset.sure){delete S.plans[ui.date];ui.ci=null;savePlan()}else{t.dataset.sure=1;t.textContent='Tap again to delete';t.classList.add('pri')}return}
+  if(a==='quote'){p.quote=(qIndex(p)+1)%QUOTES.length;savePlan();return}
+  if(a==='print'){try{window.print()}catch(x){toast('Printing is blocked here. Use Download to print.')}return}
+  if(a==='sheetFile'){saveFile(printHTML(sheetHTML(p),'Practice plan '+p.date),'practice-plan-'+p.date+'.html','Downloaded. Open it and print.');return}
+  if(a==='word'){toast('Building the Word file…');try{saveFile(await planDocx(p),'practice-plan-'+p.date+'.docx')}catch(x){toast('Could not build the Word file.')}return}
+  if(a==='copy'){try{await navigator.clipboard.writeText(planText(p));toast('Copied')}catch(x){toast('Copy is blocked here.')}return}
+  /* handouts */
+  if(a==='hv'){ui.hv=v;render();return}
+  if(a==='hcat'){ui.hcat=v;ui.hskill=SKBYCAT(v)[0];render();return}
+  if(a==='hskill'){ui.hskill=v;render();return}
+  if(a==='hage'){S.set.age=+v;save();render();return}
+  if(a==='bsit'){ui.bsit=+v;render();return}
+  if(a==='hDel'){const [k,i]=v.split(':');hk(k).splice(+i,1);savePlan();return}
+  if(a==='hAdd'){const [k,n]=v.split(':');hk(k).push(Array(+n).fill(''));savePlan();return}
+  if(a==='hReset'){delete S.handouts[v];if(v==='bunt')ui.bsit=0;savePlan();return}
+  if(a==='hPrint'){try{window.print()}catch(x){toast('Printing is blocked here. Use Download to print.')}return}
+  if(a==='hFile'){saveFile(printHTML(currentHandoutHTML(),'Handout'),'handout-'+ui.hv+'.html','Downloaded. Open it and print.');return}
+  if(a==='hWord'){toast('Building the Word file…');try{saveFile(await handoutDocx(),'handout-'+(ui.hv==='skill'?ui.hskill:ui.hv)+'.docx')}catch(x){toast('Could not build the Word file.')}return}
+});
+document.addEventListener('change',e=>{const t=e.target,p=curPlan();
+  if(t.id==='datepick'&&t.value){ui.date=t.value;ui.ci=null;ui.rebuild=false;render();return}
+  if(t.id==='teamname_in'){S.set.team=t.value.trim();save();$('#teamname').textContent=S.set.team;return}
+  if(t.id==='allages'){ui.allAges=t.checked;render();return}
+  if(t.dataset.htext!=null){S.handouts[t.dataset.htext]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
+  if(t.dataset.hcues){const c=hk('cues');c[t.dataset.hcues]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);save();render();return}
+  if(t.dataset.hrow){hk(t.dataset.hrow)[+t.dataset.i][+t.dataset.j]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
+  if(t.dataset.bunt){const [i,pos]=t.dataset.bunt.split(':');hk('bunt')[+i].r[pos]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
+  if(!p)return;
+  if(t.id==='page'){p.age=+t.value;S.set.age=p.age;savePlan();return}
+  if(t.id==='pstart'){p.start=t.value;savePlan();return}
+  if(t.id==='pnote'){p.note=t.value;save();return}
+  if(t.dataset.bmin){p.blocks[+t.dataset.bmin].min=clamp(+t.value||1,1,240);savePlan();return}
+  if(t.dataset.blabel){p.blocks[+t.dataset.blabel].label=t.value;save();return}
+  if(t.dataset.bnote){p.blocks[+t.dataset.bnote].note=t.value;save();return}
+  if(t.dataset.premin){p.preMin=clamp(+t.value||0,0,60);savePlan();return}
+  if(t.dataset.preps){p.pre[+t.dataset.preps].r=t.value;save();return}
+  if(t.dataset.flink){const u=t.value.trim();if(u&&!/^https:\/\//.test(u)){toast('Links need to start with https://');return}setFb(t.dataset.flink,{link:u});render();return}
+  if(t.dataset.sub){const [i,j]=t.dataset.sub.split(':').map(Number);p.blocks[i].sub[j].id=t.value;savePlan();return}
+  if(t.dataset.slab){const [i,j]=t.dataset.slab.split(':').map(Number);p.blocks[i].sub[j].lab=t.value;save();return}
+  if(t.dataset.scat){const [i,j]=t.dataset.scat.split(':').map(Number),s=p.blocks[i].sub[j];s.cat=t.value;const x=pickOne({env:p.env,age:p.age,focus:p.focus},p.date+j,new Set(p.blocks[i].sub.map(z=>z.id)),y=>y.c===s.cat);s.id=x?x.id:'';s.lab=CATN[s.cat].split(' ')[0];savePlan();return}
+});
+document.addEventListener('input',e=>{if(e.target.id!=='dsearch')return;ui.dq=e.target.value;const el=$('#pklist'),p=curPlan();if(el&&p)el.innerHTML=pickerList(p)});
+document.addEventListener('keydown',e=>{if(e.key!==' '||ui.tab!=='today')return;const li=e.target.closest&&e.target.closest('li[data-blk]');if(!li||e.target!==li)return;e.preventDefault();const i=+li.dataset.blk,p=curPlan();if(p&&swapBlock(p,i)){savePlan();const n=document.querySelector('li[data-blk="'+i+'"]');if(n)n.focus()}});
+/* drag to reorder */
+let bd=null;
+document.addEventListener('pointerdown',e=>{const hd=e.target.closest&&e.target.closest('[data-drag]');if(!hd)return;e.preventDefault();const li=hd.closest('li');bd={list:hd.dataset.drag,from:+hd.dataset.i,ol:li.parentElement,to:+hd.dataset.i};li.classList.add('dragging')});
+document.addEventListener('pointermove',e=>{if(!bd)return;e.preventDefault();const rows=[...bd.ol.children];let k=rows.length;
+  for(let j=0;j<rows.length;j++){const r=rows[j].getBoundingClientRect();if(e.clientY<r.top+r.height/2){k=j;break}}
+  bd.to=k>bd.from?k-1:k;rows.forEach(r=>r.classList.remove('drop','drop-end'));if(k<rows.length)rows[k].classList.add('drop');else if(rows.length)rows[rows.length-1].classList.add('drop-end')});
+const endBd=()=>{if(!bd)return;const b=bd;bd=null;[...b.ol.children].forEach(r=>r.classList.remove('drop','drop-end','dragging'));const p=curPlan();if(!p||b.to===b.from)return;
+  const arr=b.list==='pre'?p.pre:p.blocks,[x]=arr.splice(b.from,1);arr.splice(b.to,0,x);ui.bopen=null;savePlan()};
+document.addEventListener('pointerup',endBd);document.addEventListener('pointercancel',endBd);
+
+$('#teamname').textContent=S.set.team;
+route();
+}</script></body></html>
