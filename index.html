@@ -121,6 +121,25 @@ button.dash{border:2px dashed var(--line);background:transparent;color:var(--acc
 @media (max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.brow.pre{grid-template-columns:20px 22px minmax(0,1fr)}.brow.pre>.row{grid-column:3}}
 .hslot{display:flex;flex-direction:column;gap:4px}
+.sd-std{margin:6px 0 0;font-size:13px;color:#7a1d17;border-left:3px solid #b3261e;padding:2px 0 2px 8px}
+.book .bk-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:620px;gap:6px}
+.book .bk-cover img{max-width:260px;max-height:230px;margin-bottom:18px}
+.bk-year{font:700 30px 'Barlow Condensed',Arial;color:#b3261e;letter-spacing:.08em}.bk-title{font:800 76px/1 'Barlow Condensed',Arial;text-transform:uppercase;color:#14213d;letter-spacing:.04em}
+.bk-subt{font-size:20px;color:#4a5568}.bk-team{font-weight:700;font-size:18px;margin-top:10px}.bk-name{font-size:18px}
+.book .bk-page{border-top:2px dashed #c9d1e0;margin-top:34px;padding-top:22px}
+.book .bk-page h1{font:800 34px 'Barlow Condensed',Arial;text-transform:uppercase;color:#14213d;margin:4px 0 12px;border-bottom:3px solid #b3261e;padding-bottom:4px}
+.bk-run{font:600 12px 'Barlow Condensed',Arial;text-transform:uppercase;letter-spacing:.1em;color:#8a8f99;text-align:right}
+.book p{margin:0 0 10px;line-height:1.5}.book ul,.book ol{margin:0 0 12px;padding-left:22px;line-height:1.45}.book li{margin:3px 0}
+.book li.l2{margin-left:22px;list-style:circle}.book .bk-ol{list-style:none;padding-left:4px}.book .bk-ol li.l2::before{content:'◦ ';margin-left:-12px}
+.bk-num{font-weight:800;color:#b3261e}.book blockquote{margin:10px 0 14px 18px;font-style:italic;color:#4a5568;border-left:3px solid #c9d1e0;padding-left:12px}
+.bk-big{text-align:center;font:800 24px 'Barlow Condensed',Arial;color:#b3261e;text-transform:uppercase;margin:14px 0!important}
+.book h3.bk-sub,.handout h3.bk-sub{font:700 19px 'Barlow Condensed',Arial;text-transform:uppercase;color:#14213d;margin:16px 0 6px}
+.bk-toc{font-size:18px;line-height:2}
+.bk-cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.bk-thumb{height:54px;width:auto}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid #c9d1e0;border-radius:8px;padding:5px 10px;background:#fff}
+.bk-ed{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}.bk-row{border:1px solid #dfe5ef;border-radius:10px;padding:8px 10px;background:#fff}.bk-row.off{opacity:.6}
+.bk-tin{flex:1 1 200px;min-width:0;font-weight:700}.bk-body{width:100%;margin-top:8px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace}
+@media print{.book .bk-page{break-before:page;border-top:0;margin-top:0;padding-top:0}.book .bk-cover{min-height:9.5in}}
 @media print{header.top,.noprint,#toast{display:none!important}body{background:#fff!important}main{padding:0!important;gap:0!important}.wrap{max-width:none!important;padding:0!important}.sheet{padding:0!important;background:#fff!important}.sheet-wrap{overflow:visible}@page{size:letter;margin:.35in}}
 </style></head><body>
 <header class="top"><div class="wrap">
@@ -561,6 +580,13 @@ D('wiffle','Wiffle Ball Game','game','approach compete','i',7,20,'An indoor game
 D('defpoints','Defensive Points Game','game','compete glove','o',9,15,'Defense earns points for clean plays.','Coach hits fungos. Clean play +1, error −1, great play +2.|Play to 10.','Every ball counts.',{dg:'fungo',q:'defensive points game baseball'});
 D('buntrun','Bunt & Run Game','game','sac h1 compete','b',8,10,'Bunt and race to first.','Bunter bunts and runs; fielders field and throw.|Runner safe = 1 point, out = 0.','Bunt it down, then run.',{dg:'bunt',q:'bunt and run game youth baseball'});
 
+/* ----- from the 3/21 station rotation plan ----- */
+D('stretchthrow','Stretch & Throw (player-led)','warm','dyn armcare release accuracy','b',11,15,'A captain runs the team stretch, then catch play, while coaches set up stations.','A player leader runs the dynamic stretch.|Go straight into catch play: short to long, then back in.|Finish at a crisp pace, ready for rotations.','Come in first at everything you do, even the little things.|Throw to a target and hit it every time.',nx({dg:'lines',q:'baseball team stretch and throw routine'}));
+D('condcircuit','Conditioning Circuit (30 on / 30 off)','agil','speed cod','b',11,10,'Build the conditioning to compete late in the season.','4-minute circuit: 30 seconds on, 30 seconds off.|Planks.|Bear crawls.|Burpees.|Sprint 30 yards, walk 30 yards back.','Full effort for the whole 30 seconds.|We do not get tired in June.',nx({dg:'agline',q:'baseball conditioning circuit planks bear crawls burpees'}));
+D('plyohit','Plyo Ball Hitting','hit','lower power contact','b',11,10,'Heavy plyo balls teach a hitter to drive through the ball with the lower half.','Hit soft plyo balls off a tee or from a short toss into a net.|The heavy ball punishes an arm swing and rewards a hip-driven swing.','Drive through the ball, not at it.|Stay connected; let the hips pull the hands.',nx({w:'TF',dg:'tee',eq:'Plyo balls, tee, net',q:'plyo ball hitting drill'}));
+D('wifflefield','Wiffle Ball BP on the Field','hit','approach contact','o',9,15,'Extra live swings on the field while the cage is busy.','Coach or player pitches wiffle balls from about 35 ft.|Fielders take reps at their positions.|Rotate hitters every 6 swings.','Hunt a good pitch to hit.|Hit the ball where it is pitched.',nx({w:'B',dg:'bp',eq:'Wiffle balls',q:'wiffle ball batting practice drill'}));
+D('poptimes','Catcher Pop Times','catch','cthrow cfeet','b',13,15,'Time catchers from glove to glove on throws to second base.','Coach throws or a pitcher pitches to the catcher.|Time from the pop of the catcher\'s glove to the pop of the fielder\'s glove at second.|Record each catcher\'s best and average.','Quick feet, quick transfer, then a strong, accurate throw.|Accuracy first; a fast throw that is off line is not a good time.',nx({dg:'catcher',eq:'Stopwatch',q:'catcher pop time drill'}));
+
 const DMAP=Object.fromEntries(LIB.map(d=>[d.id,d]));
 
 /* goal-oriented BP rounds by phase (from the practice plans) */
@@ -577,7 +603,8 @@ const PHASES=[
  ['feb','Game ready (February)','Get players as game ready as possible: external, result-based goals rather than mechanics.'],
  ['mar','Team (March)','Keep getting game ready while focusing on more team-related goals.'],
  ['ins','In-season','Keep sharp: defense volume, team I/O, BP.'],
- ['fall','Fall / off-season','Development: fundamentals and position work.']];
+ ['fall','Fall / off-season','Development: fundamentals and position work.'],
+ ['rot','Station rotation day','From your 3/21 plan: player-led stretch and throw, three 30-minute rotations through conditioning, hitting, fielding and pitching/catching, then catcher pop times.']];
 const AGES=[[8,'8U'],[9,'9U'],[10,'10U'],[11,'11U'],[12,'12U'],[13,'13U'],[14,'14U'],[15,'15U'],[17,'16U–18U / High school']];
 /* Pitch Smart daily maximums and common field sizes */
 const AGEINFO=a=>a<=8?{pc:50,f:'46 ft mound · 60 ft bases',p:'Coach pitch or machine is fine'}:a<=10?{pc:75,f:'46 ft mound · 60 ft bases',p:''}:a<=12?{pc:85,f:'46–50 ft mound · 60–70 ft bases',p:''}:a<=14?{pc:95,f:'54–60 ft 6 in mound · 80–90 ft bases',p:''}:a<=16?{pc:95,f:'60 ft 6 in mound · 90 ft bases',p:''}:{pc:105,f:'60 ft 6 in mound · 90 ft bases',p:''};
@@ -597,8 +624,254 @@ const QUOTES=[
  ['Failing to prepare is preparing to fail.','John Wooden'],
  ['Practice does not make perfect. Only perfect practice makes perfect.','Vince Lombardi'],
  ['Hard work beats talent when talent doesn\'t work hard.','Tim Notke'],
- ['Individual commitment to a group effort — that is what makes a team work.','Vince Lombardi']
+ ['Individual commitment to a group effort — that is what makes a team work.','Vince Lombardi'],
+ ['Perfection is not attainable, but if we chase perfection we can catch excellence.','Vince Lombardi'],
+ ['Don\'t let winning make you soft. Don\'t let losing make you quit. Don\'t let your teammates down in any situation.','Larry Bird'],
+ ['I play to win, whether during practice or a real game.','Michael Jordan'],
+ ['There\'s no telling how far you can go if you don\'t care who gets the credit.','Mike Martin'],
+ ['When you\'re good at something you\'ll tell everyone. When you\'re great at something, they\'ll tell you.','Walter Payton'],
+ ['If I had six hours to chop down a tree, I\'d spend the first four hours sharpening the axe.','Abraham Lincoln'],
+ ['Toughness requires not listening to the hype when you succeed and not looking for excuses when you fail.','Brett Basham'],
+ ['Confident enough to perform. Humble enough to prepare.','Program standard'],
+ ['Hit ball hard, we win.','Hitting mantra'],
+ ['Pitchers never just throw. Always throw with a purpose.','Pitching philosophy']
 ];
+const LOGO='data:image/png;base64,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';
+/* ===== team book (from the 2025 outline documents) =====
+   Text chapters use simple marks, one per line:
+   # Heading   - bullet   -- sub-bullet   1. numbered   > quote   ! big line   (blank line = new paragraph) */
+const BOOK_HELP='One idea per line. Start a line with # for a heading, - for a bullet, two dashes (--) for an indented bullet, 1. for a numbered line, > for a quote, ! for a big centered line. A blank line starts a new paragraph.';
+
+/* what each area of practice stands for, shown on every drill */
+const STDDEF={
+ warm:'Come in first at everything you do, even the little things. Never walk on a baseball diamond.',
+ throw:'Throw to a target and hit it every time. Catch the ball or block bad throws and keep it in front every time.',
+ hit:'Hunt a good pitch. Short and quick to the ball, long through it. Hit the ball where it is pitched. Hit ball hard, we win.',
+ bunt:'Just do your job. A good bunt puts the team first.',
+ inf:'Defense wins more games than offense. Do the drill the right way, especially when the right way is harder.',
+ of:'Go hard all the time. The outfield is always moving to back up.',
+ pitch:'Always throw with a purpose; pitchers never just throw. Walks lead to big innings. Turn control into command.',
+ catch:'The catcher makes the call. Talk, and keep every ball in front.',
+ run:'It doesn\'t take any talent to hustle. Never walk on a baseball diamond.',
+ agil:'We do not get tired in June. Full effort on every rep.',
+ team:'Know the situation and do the right thing. Talk to the players around you.',
+ game:'Practice is not a relaxed atmosphere; you are always competing. Play every situation like the bottom of the 7th.',
+ class:'Be a student of the game. Ask questions; mental mistakes cannot happen.'};
+
+const BOOKDEF={
+ cover:{year:'2026',title:'Baseball',name:'Coach Campo',sub:'Player Handbook',logo:1},
+ ch:[
+ {id:'opening',t:'Our Standard',on:1,kind:'text',body:`You showed up on time or you didn't.
+You did the workout or you didn't.
+You respected your teammates or you didn't.
+You listened to your coach or you didn't.
+You met our standard or you didn't.
+You made the play or you didn't.
+You either do it or you don't.
+
+! NO EXCUSES
+! IGNORE THE NOISE
+
+> If talent is equal, what makes us different?`},
+ {id:'outline',t:'Program Outline',on:1,kind:'text',body:`> "Perfection is not attainable, but if we chase perfection we can catch excellence." — Vince Lombardi
+
+As a baseball program we must have the same goals. We must work together to be a competitive program from the freshman team to the junior varsity team to the varsity team. As a member of the varsity team, you are the role models for the entire program. We MUST take pride in everything we do, regardless of how small or big.
+
+As a team, we will develop a winning atmosphere and attitude across the entire program. To keep that atmosphere alive we must play fundamentally sound, have a strong work ethic, play aggressively and always attempt to do things the correct way. We must be strong role models for our school and community, and this attitude must carry into the classroom. We are student-athletes: student comes first, athlete is second.
+
+This program has extremely high expectations every year. We will find our own identity as a team, but we must respect our past. We always represent Pinkerton Academy Baseball, so we honor everyone who has had the privilege of wearing an Astros uniform by doing things the correct way and working hard to compete with confidence in every situation.
+
+# I. Your responsibilities as a player
+1. Take pride in being part of the Pinkerton Baseball family and tradition.
+-- Improve your skills every day through hard work.
+-- Develop trust and commitment with your teammates and the coaching staff.
+-- Set personal goals that help the team reach its goal of winning a state championship.
+-- Be a positive role model on and off the field. You represent your school, teammates, coaches and everyone who has ever played Pinkerton Baseball.
+-- Always try to do things the correct way, on and off the field, even when it is more difficult.
+2. Success comes from hard work and dedication.
+-- Talent is given; success is earned. Work hard every time you step on a baseball field. That is the difference between a good player and a great one.
+-- Practice is not a relaxed atmosphere. You are always competing!
+-- Do things correctly ALL THE TIME. It takes one swing to create a bad habit and 3,000 to break it.
+-- Do it EVERY DAY, not just in March or April when the season is new. Play every situation like it is the bottom of the 7th.
+-- Always hustle. Strive to be the hardest worker at every practice and every game.
+-- Ask questions! Physical mistakes will happen, but mental mistakes cannot happen and will not be tolerated.
+-- Focus on what you can control: how you play, how you perform and how you prepare.
+-- Remember that baseball is a fun game. At all times, it is a game.
+3. Embrace your position.
+-- Accept where you are and embrace it. Goals and dreams are good, but live in the now.
+-- Understand why you do what you do. Why do you play baseball? What is the purpose? What is the goal?
+
+> "Don't let winning make you soft. Don't let losing make you quit. Don't let your teammates down in any situation." — Larry Bird
+
+# II. The coaching staff's responsibilities
+Your coaching staff will prepare you to be in the best position possible to succeed on and off the field. We will provide the best baseball education possible so our team can reach its potential.
+
+# III. How you meet your responsibilities
+1. Handle yourself in a professional manner on and off the field. You are a student-athlete who represents Pinkerton Academy.
+2. MONITOR YOUR GRADES! Your first responsibility at Pinkerton is as a student. Every member of the program is expected to be productive in class and do the work needed to graduate. Assignments and exams are not excuses to miss baseball; manage your time. If there is ever a problem, see me and we will plan a way for you to excel in the classroom.
+3. Carry and care for your equipment in a professional manner.
+4. No arguing with or "showing up" any umpire, player or coach. This will not be tolerated at any point.
+5. Make a full commitment to yourself and Pinkerton Baseball. During the season your priorities are family, school and Pinkerton Baseball, IN THAT ORDER. Everything else takes a back seat.
+6. Be on time to class, practice and games.
+7. Pinkerton Baseball is a family. We are all in it together. Believe in and trust your teammates and coaches; they will do the same.`},
+ {id:'philosophy',t:'Program Philosophy',on:1,kind:'text',body:`The focus of this program is to do things the correct way. A student-athlete who consistently tries to do things the correct way, on and off the field, becomes a better person, student and athlete, able to compete with confidence. Our philosophy centers on hard work, character, a positive attitude, competition and always attempting to do things the correct way. Our priorities are:
+
+1. Work ethic. Pinkerton Baseball demands hard work. We want student-athletes who are committed to working hard, which pushes everyone around them to work hard. Be committed to your classwork, your coaches and your teammates. Hard work starts before the season in the classroom and the gym, continues from day 1 of tryouts and lasts until the end of June. Every practice must be at the highest level of competition. We must learn to compete in pressure situations with confidence.
+2. Character. Why do you do what you do? Every action has a purpose; ask yourself, "What is my goal?" We want student-athletes who are good human beings first and foremost. You are a role model in the school and community. We want players who put the team first. Your role could change at any time during the season; will you accept that? Character does not change when the game or practice is over, and we expect positive behavior beyond the field. You always represent the tradition of Pinkerton Academy, and you are expected to do so with class and respect. Character is accepting your teammates, coaches and the entire program, and being happy for each other's success.
+> "The ultimate measure of a man is not where he stands in moments of comfort and convenience, but where he stands at times of challenge and controversy." — Martin Luther King Jr.
+3. Academic standing. Pinkerton Baseball demands student-athletes who are productive in class. Quality grades and hard work in the classroom carry over to the baseball field.
+4. Hustle, intensity and conditioning. Hustle and play with intensity every second you are on the field. Be in top physical condition to compete with confidence at this level, and keep the highest level of concentration at all times. Competing under pressure leads to recognition, which leads to confidence, which leads to winning. Pinkerton Baseball does not give in to fatigue. We do not get tired in June!
+5. Talent. Show your skills well in every situation; the pool of talent is highly competitive. Talent is not on paper, it is not what you have done in the past, and it is not what other people say you will be. Talent is developed and shown day by day through competition. The program will assess talent and improve skills through a sound baseball education. Talent means always trying to get better. Pinkerton Baseball does not talk about what we can do; we go out and prove it.
+6. Doing things the correct way and competing. Every student-athlete is expected to try to do things correctly, from the classroom to practice drills to games. Doing things the correct way builds confidence and lets us compete under pressure at a high level. If everyone commits to doing things the correct way every day, winning will take care of itself.`},
+ {id:'goal',t:'Goal for the Season',on:1,kind:'text',body:`! Win ten games and get into the Division 1 State Tournament
+
+We accomplish this goal by believing and trusting the following:
+- No one player is more or less important than another. WE ARE A FAMILY.
+- Everyone must contribute their personal strengths to this effort. JUST DO YOUR JOB!
+- We must not be selfish. We put the team first; ourselves and our stats come second. We never let one bad day stop us from reaching our goal.
+- We spend time together and are around each other beyond practices and games.
+- We have high expectations of ourselves, our teammates and our coaches.
+- We are vocal and communicate, on and off the field.
+- We have leadership, both by example and by voice.
+- We strive for excellence in everything we do.
+- We are committed to working on the little things that make us better.
+- We make sacrifices for the program with our time and commitment.
+- We represent Pinkerton Academy, our families, teammates, coaches and everyone who has ever put on an Astros jersey. Everything we do on and off the field reflects on them and on ourselves.
+- We play the game with passion and excitement, because it forces others to do the same.
+- We have total concentration and mental toughness at the most difficult times.
+- We understand that failure is the chance to do it better next time.
+- We accept constructive criticism and allow ourselves to be coached.
+- We always try to do things the correct way and push others to do the same, on and off the field, even when the correct way is harder or uncomfortable.
+- Our reason for doing things has to be more than reward or punishment. We do things because we care about each other and the program.
+
+You are part of something larger than yourself. With everyone contributing to a common cause, we will be successful.
+
+! WORK HARD AND BE A GOOD TEAMMATE!`},
+ {id:'checklist',t:'Player Checklist',on:1,kind:'text',body:`As a member of the Pinkerton Baseball program, I must believe the following for the success of our season:
+- Persistence is more important than talent.
+- There is a reason STUDENT comes first in student-athlete. Keep up your grades; the goal is not just to stay eligible.
+- It is more important to be part of a talented team than to be a talented player.
+- Respect the game as much as you want to be respected. It is a privilege to play, not a right.
+- Wear the uniform correctly.
+- Practice hard, because you play the way you practice. "I play to win, whether during practice or a real game, and I will not let anything get in the way of my enthusiasm to win." — Michael Jordan
+- It doesn't take any talent to hustle.
+- Be a student of the game.
+- Embrace opportunities that make you uncomfortable. Baseball players build mental toughness by pushing out of their comfort zones.
+- Help your team whether you are in the lineup or not. "There's no telling how far you can go if you don't care who gets the credit." — Mike Martin
+- Never argue with or show up an umpire, teammate or coach.
+- Attendance matters, in the classroom and on the field. Be reliable.
+- Let your coaches train you. Don't be afraid to give up the good to go for the great. Good is the worst enemy of great; most people who are good are too afraid to change to reach great.
+- Don't tell people what you are worth; prove it. "When you're good at something, you'll tell everyone. When you're great at something, they'll tell you." — Walter Payton
+- Your parents love you, but they are not at practice every day and do not know our team as well as we do.
+- NEVER let anyone make excuses for you. No matter the situation, our response is "GOOD!" Pinkerton Baseball doesn't make excuses; we make adjustments. "Toughness requires not listening to the hype when you succeed and not looking for excuses when you fail." — Brett Basham
+- Your coaches' opinion of you is the one that counts. They make the lineup card.
+- Be passionate about your teammates and the game.
+- The only thing the coaches owe you is honesty.
+- BODY LANGUAGE SCREAMS; IT NEVER WHISPERS.
+- Balance makes champions. If you ignore any part of the game, it will show. Work hard on every part of the game.
+- Prepare mentally and physically for every competition. "If I had six hours to chop down a tree, I'd spend the first four sharpening the axe." — Abraham Lincoln
+- Defense wins more games than offense.
+- Pitching sets the tone.
+- Games are not won; they are lost. Mistakes lead to losses.
+- Work on your game every day of the year. The player who beat you out for the starting job did.
+- You don't have to be a great athlete to be a good baseball player.
+
+# How do I protect our identity?
+We know the formula. How do we stick to the process? Show your current coach and your future coach the following ALL THE TIME:
+- Come in first at everything you do, even the little things.
+- When playing catch, throw to a target and hit it every time.
+- When playing catch, catch the ball or block bad throws and keep it in front every time.
+- When doing drills, always do them the right way, especially when the right way is more difficult.
+- Go hard all the time. Never walk on a baseball diamond.
+- A positive attitude gives you power over circumstances instead of circumstances having power over you. No matter the situation, our answer is "GOOD!"
+- Know the situation and do the right thing.
+- Always be "Confident enough to perform... humble enough to prepare."
+
+! Work Hard and Be a Good Teammate`},
+ {id:'discipline',t:'Discipline',on:1,kind:'text',body:`- Abusing equipment: pulled from the game.
+- Arguing with or showing up an umpire, coach or player: pulled from the game; will not start the next game, with the option of not playing.
+- Unexcused late to practice: will not start the next game.
+- Unexcused missed practice: one-game suspension.
+- Unexcused late to pregame: will not start.
+- Unexcused missed game: will not play the next game.
+- Not calling, texting or emailing the coaches before missing or being late to a practice or game: may not start or may not play.
+- Behavioral issues (on and off the field): handled within the team according to severity.
+- Detention: consequence based on the severity of the detention.
+- Suspension: sit one game for every game missed, and meet with the coaches.
+- Unsportsmanlike conduct: will not start the next game, with the option of not playing.
+- Drugs, alcohol, tobacco and vaping: the coaches will discuss consequences with the athletic director; the player will not play until the athletic director decides. Using any of these at a Pinkerton Academy Baseball event results in immediate removal from the team and a report to the administration.
+- Inappropriate use of social media: the coaches will discuss consequences with the athletic director; the player will not play until the athletic director and coach decide. The player must also meet with their parents and the coaches.`},
+ {id:'mantra',t:'Hitting Mantra',on:1,kind:'text',body:`Read this each morning when you wake up and again before you go to bed. On game days, read it a third time right before you play.
+
+I know that to compete with confidence in every at-bat, I must and will have supreme confidence in my ability.
+
+I approach each game and at-bat with an inner confidence. I will be totally focused, absorbed and engrossed in each pitch.
+
+I look forward to the challenge of competing against the pitcher. I will prepare for each challenge so I can compete with confidence.
+
+I know the physical and mental fundamentals a good hitter must have.
+
+I simplify hitting by:
+1. Hunting a good pitch to hit.
+2. Keeping my body and hands free of tension.
+3. Being short and quick to the ball and long through it.
+4. Hitting the ball where it is pitched.
+5. Being about the team! Successful teams do not worry about individual batting averages.
+
+I take pride in my performance and quickly flush away the negatives that are part of the game, so I can compete every pitch with confidence.
+
+I control my fears. I have no fear of failure, of being hit by a pitch, of letting my team down or of a bad batting average. I play without fear and compete every pitch with confidence.
+
+No one will shake my confidence. I owe it to myself, my family, my teammates and my school to give my best effort every day.
+
+! "HIT BALL HARD, WE WIN"`},
+ {id:'pitching',t:'Pitching',on:1,kind:'text',body:`# Philosophy
+! You are the baddest man on the planet.
+Execution of your best will always be better than the hitter's best. Walks lead to big innings!
+
+# We achieve our philosophy by:
+- Executing every part of our routine with intent and conviction.
+- Preparing properly: more than 8 hours of sleep, eating well (good carbs, meats and vegetables) and plenty of water the day before you throw. Get your mind right.
+- Always throwing with a purpose. We never just throw; "warming up" is not a purpose.
+- Controlling the game. We set the tone.
+- Carrying yourself like you are the baddest man on the planet.
+- Being where your feet are: present in the moment and in control of your breathing.
+- Believing. There is no substitute for confidence; if you don't believe it, why would anyone else?
+- Being humble with the ball in your hand. Respect how difficult your job is.
+- Establishing the fastball early. Once it is established, the off-speed has more success.
+- Being consistent with routines. When do you long toss? When do you throw a bullpen?
+- Getting the most out of your mechanics.
+- Running, stretching and doing band work regularly. Strength and flexibility increase velocity.
+- Learning yourself. Know your strengths and weaknesses, and focus your workouts on getting better.
+- Studying the game. Learn hitters' techniques and tendencies, add to the pitching charts during games, and take part in pitch selection as you are comfortable.
+- Our goal is that by the time you graduate, you have maximized yourself as a pitcher. That takes your best effort every day.
+- Anything less than your best effort is unacceptable.
+
+# Season goal: turn control into command
+- Control: the ability to throw strikes and limit walks.
+- Command: the ability to throw quality strikes, expand the zone and throw quality pitches out of the zone on purpose.
+
+! ALWAYS THROW WITH A PURPOSE. PITCHERS NEVER JUST THROW!`},
+ {id:'signs',t:'Signs',on:1,kind:'signs'},
+ {id:'coverages',t:'Coverages',on:1,kind:'coverages'},
+ {id:'relays',t:'Cuts & Relays',on:0,kind:'relays'},
+ {id:'pregame',t:'Pregame Structure',on:0,kind:'pregame'},
+ {id:'standards',t:'Our Standards in Every Drill',on:1,kind:'standards'}
+ ]};
+
+/* signs, from the 2025 signs sheet */
+const SIGNDEF={
+ sigIntro:'PA is the KEY! The coach touches a P, an A or the Astroman on his uniform directly before giving a sign. That touch is the indicator.',
+ sigInd:'Touch a P, an A or the Astroman on the uniform',
+ sigOff:[['Steal','Swipe the leg'],['Bunt','Belt'],['Squeeze / bunt and run','Belt, then swipe the leg'],['Delayed steal','Swipe both legs'],['Hit and run','Top of the hat, then swipe the leg']],
+ sigNo:[['Nothing on','THE NOSE. The coach always touches his nose unless something is on. If you DO NOT see the nose, we are doing something!'],['Take / do not steal','Fists together. We want the pitcher to throw. Can be pointed at one player.'],['Green light','Point to the eyes, pointed at the player who has it. Same sign for runner and hitter. If you think you have a jump, point to your eyes to ask; the coach answers with the green light or the take sign.'],['Contact play','Both index fingers pointed at the ground. We move on any ball on the ground.']],
+ sigNote:'Any sign repeated after the indicator without a new indicator is a fake. Example: PA (key), swipe the leg, swipe the leg = fake steal.',
+ covRules:'The catcher makes the call.\nThe catcher gives the signals in front of home plate.\nThe first sign after the indicator (the mask) is live.\nBunt coverages are on the body; 1st-and-3rd plays are on the arms.\nIf you miss the sign, make sure the catcher repeats it.\nThe outfield is always moving to back up.\nTalk to the players around you so everyone is on the same page.\nIf the catcher gives no sign, use normal bunt coverage. The most important thing is to ALWAYS GET AN OUT!',
+ fst:[['1','Mask to shoulder','Throw through. The second baseman still comes in to fake the cut.'],['2','Mask to elbow','Automatic cut. The second baseman cuts the ball no matter what.'],['3','Mask to glove','Option play. The second baseman decides whether to cut the ball.'],['4','Mask, slide down the arm','Throw through. The shortstop decides where to get the out.']],
+ bunt2:[
+  {n:'1 · Mask to chest (normal: nobody on or runner on 1st)',dg:1,r:{P:'Look to cover the first-base side first. If you don\'t field it, cover third.',C:'TALK! Yell who is fielding it and where they are throwing. GET AN OUT!','1B':'Charge. If it is not hard at you, get back to cover the bag.','2B':'Cover first. If the first baseman gets back to cover, back him up.',SS:'Cover second.','3B':'Charge hard. If you don\'t field the ball, get back to third.',LF:'Back up third.',CF:'Back up second.',RF:'Back up first.'}},
+  {n:'2 · Mask, swipe down the legs (wheel play: runners on 1st and 2nd)',dg:4,r:{P:'Charge.',C:'TALK! Yell who is fielding it and where they are throwing. GET AN OUT!','1B':'Charge hard.','2B':'Cover first.',SS:'Cover third.','3B':'Charge hard.',LF:'Back up third.',CF:'Back up second.',RF:'Back up first.'}},
+  {n:'3 · Mask to belt (runner on 2nd)',dg:2,r:{P:'Charge and cover the third-base side.',C:'TALK! Yell who is fielding it and where they are throwing. GET AN OUT!','1B':'Charge hard.','2B':'Cover first.',SS:'Cover second. With a runner on second, play with him.','3B':'Cover third. If the ball is hard at you, field it. You must protect third from a steal.',LF:'Back up third.',CF:'Back up second.',RF:'Back up first.'}}]};
 /* ---------- helpers ---------- */
 const $=(s,r)=>(r||document).querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -622,7 +895,7 @@ const DEF={set:{team:'',age:12,env:'o',phase:'feb',minutes:120,start:'',stations
 let S=clone(DEF);
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S=Object.assign(clone(DEF),j);S.set=Object.assign(clone(DEF.set),j.set||{})}}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-const ui={tab:'today',date:TODAY,cat:'',skill:'',dq:'',bopen:null,ci:null,rebuild:false,allAges:false,hv:'skill',hcat:'hit',hskill:'lower',bsit:0};
+const ui={tab:'today',date:TODAY,cat:'',skill:'',dq:'',bopen:null,ci:null,rebuild:false,allAges:false,hv:'book',bkopen:null,hcat:'hit',hskill:'lower',bsit:0};
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3200)}
 
 const allDrills=()=>LIB.concat(S.custom||[]);
@@ -651,6 +924,7 @@ const TEMPL={
  feb:[['id','stretch',10],['rounds','flips',15,4],['bp','coachbp',25],['id','catchplay',10],['2kd','',5],['st','stations',55,'Coaches can pull players during stations to throw bullpens with a catcher.']],
  mar:[['id','stretch',10],['rounds','flips',10,3],['bp','coachbp',20],['id','catchplay',10],['2kd','',5],['st','stations',20,'Coaches can pull pitchers to throw a bullpen.'],['team','',20,['buntd','pfp']],['team','',15,['popcomm']],['cat','run',10]],
  ins:[['id','stretch',10],['cat','agil',10],['id','catchplay',10],['2kd','',5],['pair','',10],['id','flycomm',10],['io','',20,'Once outfield ends, they can be first to the cage.'],['bp','coachbp',45,'Pull pitchers if they need to throw a bullpen. On the field, players not hitting take reps at their position to see the ball off the bat.']],
+ rot:[['id','stretchthrow',15],['rot','',90],['id','poptimes',15]],
  fall:[['id','stretch',10],['cat','agil',8],['id','catchplay',12],['2kd','',5],['rounds','teework',15,4],['rounds','flips',15,4],['st','stations',40],['cat','game',15]]};
 function buildPlan(date,a){
   const used=new Set(),blocks=[],T=TEMPL[a.phase]||TEMPL.feb;
@@ -665,6 +939,10 @@ function buildPlan(date,a){
     else if(kind==='team'){add(pickOne(a,date,used,d=>d.c==='team',x),m)}
     else if(kind==='cat'){add(pickOne(a,date,used,d=>d.c===id),m)}
     else if(kind==='pair'){blocks.push({id:'stations',min:m,sub:[{lab:'IF',cat:'inf',id:'bucket'},{lab:'OF',cat:'of',id:'ofpops'}],note:'Ground balls at position and OF pop-ups, no throws.',label:'INF Bucket / OF Pops'});used.add('bucket');used.add('ofpops')}
+    else if(kind==='rot'){const pk=(cat,pref)=>{const d=pickOne(a,date,used,x=>x.c===cat&&!x.ct,pref);if(d)used.add(d.id);return d?d.id:''};
+      const hit=a.env==='o'?'wifflefield':'plyohit';used.add(hit);used.add('condcircuit');
+      blocks.push({id:'stations',min:m,rots:3,label:'Station Rotations',sub:[{lab:'Conditioning',cat:'agil',id:'condcircuit'},{lab:'Hitting',cat:'hit',id:hit},{lab:'Fielding (IF/OF)',cat:'inf',id:pk('inf',['bucket','fungo'])},{lab:'Pitching/Catching',cat:'pitch',id:pk('pitch',['bullpen'])}],
+        note:'Three 30-minute rotations. Position players rotate through conditioning, hitting and fielding; pitchers and catchers stay at their station.\nHitting: cage, wiffle on the field and plyo balls.\nConditioning: 4-minute circuit, 30 seconds on, 30 seconds off.'})}
     else if(kind==='io'){if(a.env==='o')add(byId('teamio'),m,{note});else add(pickOne(a,date,used,d=>d.c==='team'&&d.id!=='stations',['relays','buntd']),m)}
   });
   /* focus categories not in the plan get their own block */
@@ -676,10 +954,10 @@ function buildPlan(date,a){
 }
 function fitClock(blocks,M){
   let tot=blocks.reduce((s,b)=>s+b.min,0);if(!tot||tot===M)return;
-  if(Math.abs(M-tot)>tot*.2){const k=M/tot;blocks.forEach(b=>{const x=b.min*k;b.min=x>=10?Math.round(x/5)*5:Math.max(3,Math.round(x))});tot=blocks.reduce((s,b)=>s+b.min,0)}
+  if(Math.abs(M-tot)>tot*.2){const k=M/tot;blocks.forEach(b=>{if(b.rots)return;const x=b.min*k;b.min=x>=10?Math.round(x/5)*5:Math.max(3,Math.round(x))});tot=blocks.reduce((s,b)=>s+b.min,0)}
   let diff=M-tot,g=0;
   while(diff!==0&&g++<200){const step=Math.abs(diff)>=5?5*Math.sign(diff):diff;
-    const c=blocks.filter(b=>b.min+step>=10||b.min>=10&&step>0).sort((x,y)=>y.min-x.min);
+    let c=blocks.filter(b=>!b.rots&&(b.min+step>=10||b.min>=10&&step>0)).sort((x,y)=>y.min-x.min);if(!c.length)c=blocks.filter(b=>b.min+step>=10).sort((x,y)=>y.min-x.min);
     const t=step<0?c[0]:c[g%Math.max(1,Math.min(3,c.length))];if(!t)break;t.min+=step;diff-=step}
 }
 function swapBlock(plan,i){
@@ -755,6 +1033,7 @@ function buntDG(s){const M={
   0:[['P',BZ.P1],['C',BZ.FC],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B2],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
   1:[['P',BZ.P1],['C',BZ.FC],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B2],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
   2:[['P',[86,123]],['C',BZ.FC],['1B',BZ.F1],['3B',BS.B3],['2B',BS.B1],['SS',BS.B2],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
+  4:[['P',BZ.P1],['C',BZ.FC],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B3],['LF',BZ.BU3],['CF',BZ.BU2],['RF',BZ.BU1]],
   3:[['P',BZ.P1],['C',BS.H],['1B',BZ.F1],['3B',BZ.F3],['2B',BS.B1],['SS',BS.B3],['LF',BZ.BU3],['CF',BS.B2],['RF',BZ.BU1]]}[s]||[];
   return{bg:'field',it:ALL9.concat(M.map(([k,b])=>toB(k,b,'d'))),note:'Dashed arrows: where each player goes'}}
 function dgSVG(spec,o){o=o||{};if(!spec)return'';
@@ -772,13 +1051,14 @@ function drillVisual(d,o){const g=dgFor(d);return g?dgSVG(g,Object.assign({cap:d
 const qIndex=p=>p.quote!=null?p.quote%QUOTES.length:Math.floor(hash01(p.date+'q')*QUOTES.length);
 const myEd=id=>(S.dedit||{})[id]||{};
 /* the drill as the coach has edited it: this block's edits, then saved library edits, then the original */
-function edDrill(b){const d=byId(b.id);if(!d)return d;const L=myEd(d.id),E=b.ed||{},g=k=>E[k]!=null?E[k]:L[k]!=null?L[k]:d[k];return Object.assign({},d,{n:b.label||L.n||d.n,p:g('p'),h:g('h'),cu:g('cu'),eq:g('eq')})}
+function edDrill(b){const d=byId(b.id);if(!d)return d;const L=myEd(d.id),E=b.ed||{},g=k=>E[k]!=null?E[k]:L[k]!=null?L[k]:d[k];return Object.assign({},d,{n:b.label||L.n||d.n,p:g('p'),h:g('h'),cu:g('cu'),eq:g('eq'),st:stdText(d,b)})}
+const stdText=(d,b)=>(b&&b.ed&&b.ed.st)||myEd(d.id).st||HV('std')[d.c]||'';
 const isEdited=b=>!!(b.label||(b.ed&&Object.keys(b.ed).length));
 function blockTitle(b){const d=byId(b.id);return b.label||(d?(myEd(d.id).n||d.n):'')}
 const noteLines=n=>String(n||'').split('\n').map(x=>x.trim()).filter(Boolean);
 function subLines(b){const d=byId(b.id);if(!d||!d.ct)return[];
   if(d.ct==='rounds')return (b.sub||[]).map((s,i)=>{const x=byId(s.id);return x?{t:'Round '+(i+1)+': '+x.n,c:x.cu[0]||''}:null}).filter(Boolean);
-  const per=(b.sub||[]).length?Math.round(b.min/(b.sub||[]).length):0;
+  const per=(b.sub||[]).length?Math.round(b.min/(b.rots||(b.sub||[]).length)):0;
   return (b.sub||[]).map(s=>{const x=byId(s.id);return x?{t:s.lab+': '+x.n+(per?' ('+per+' min)':''),c:x.p}:null}).filter(Boolean)}
 function sheetTag(p){const f=(p.focus||[]).map(k=>SK[k]&&SK[k][1]).filter(Boolean).slice(0,2);return f.length?'Focus: '+f.join(' & '):phaseOf(p.phase)[1]}
 function sheetEditor(plan,b,i,n,t){const d=byId(b.id),e=edDrill(b),saved=Object.keys(myEd(d.id)).length;
@@ -789,6 +1069,7 @@ function sheetEditor(plan,b,i,n,t){const d=byId(b.id),e=edDrill(b),saved=Object.
    ${d.x||d.ct?'':`<label class="f small">Steps (one per line)<textarea data-bed="${i}:h" rows="${Math.min(8,e.h.length+2)}">${esc(e.h.join('\n'))}</textarea></label>
    <label class="f small">Coach it: cues (one per line)<textarea data-bed="${i}:cu" rows="${Math.min(6,e.cu.length+1)}">${esc(e.cu.join('\n'))}</textarea></label>
    <label class="f small">Equipment<input type="text" data-bed="${i}:eq" value="${esc(e.eq||'')}"></label>`}
+   ${d.x?'':`<label class="f small">Our standard<textarea data-bed="${i}:st" rows="2">${esc(e.st||'')}</textarea></label>`}
    ${d.ct?'<p class="small muted">Change the rounds or stations with Change drills.</p>':''}
    <label class="f small">Notes for this drill (one per line)<textarea data-bnote="${i}" rows="2">${esc(b.note||'')}</textarea></label>
    <div class="acts"><button class="pri sm" data-act="sedit" data-v="-1">Done</button>${!d.x&&isEdited(b)?`<button class="sm" data-act="edKeep" data-i="${i}">Save as my version for future practices</button>`:''}${!d.x&&(isEdited(b)||saved)?`<button class="sm" data-act="edReset" data-i="${i}">Reset to original</button>`:''}</div></div></article>`}
@@ -800,6 +1081,7 @@ function sheetHTML(plan,editable){
     if(editable&&ui.sedit===bi)return sheetEditor(plan,b,bi,n,t);
     return `<article class="sd${editable?' sd-ed':''}"${editable?` data-act="sedit" data-v="${bi}" tabindex="0" title="Click to edit this drill"`:''}>${editable?'<span class="sd-pen noprint">✎ Edit</span>':''}<h3><span class="sd-n">${n}.</span> ${esc(blockTitle(b))} <small>(${t}${b.min} min)</small></h3>
      ${d.x?'':sub.length?`<ul class="sd-sub">${sub.map(x=>`<li><b>${esc(x.t)}</b>${x.c?` <span>${esc(x.c)}</span>`:''}</li>`).join('')}</ul>`:`<ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}`}
+     ${!d.x&&d.st?`<p class="sd-std"><b>Our standard:</b> ${esc(d.st)}</p>`:''}
      ${nl.length?(nl.length>1?`<ol class="sd-note">${nl.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="sd-note">${esc(nl[0])}</p>`):''}
      ${d.x||d.ct==='stations'?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`}).join('');
   return `<div class="sheet"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Practice Plan</h1><div class="sh-sub">${esc(fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase())} · ${tot} MIN · ${envLabel(plan.env).toUpperCase()} · ${esc(ageLabel(plan.age).toUpperCase())}</div><div class="sh-sub2">${esc(sheetTag(plan))}</div></div><div></div></div>
@@ -898,6 +1180,7 @@ async function planDocx(plan){
     const sub=subLines(x);
     if(sub.length)sub.forEach(s=>{main+=P(R('•  '+s.t,{b:1})+(s.c?R('  '+s.c,{c:'4A5568'}):''),{ind:200,after:20,keep:1})});
     else if(!d.x){d.h.forEach(z=>{main+=P(R('•  '+z.replace(/\.$/,'')),{ind:200,after:20,keep:1})});if(d.cu.length)main+=P(R('Coach it: ',{b:1})+R(d.cu.join(' ')),{after:40,keep:1})}
+    if(!d.x&&d.st)main+=P(R('Our standard: ',{b:1,c:'B3261E'})+R(d.st,{i:1}),{after:40,keep:1});
     noteLines(x.note).forEach((z,i,a)=>{main+=P(R(a.length>1?(i+1)+'. ':'Note: ',{b:1})+R(z),{shade:'FDECEB',keep:1,after:0})});
     if(!d.x&&d.ct!=='stations'){const g=dgFor(d);if(g)main+=P(await dgImg(D,g,4.4),{before:60,after:60})}}
   b.push(D.table([2700,7500],[[side,main||P(R('No drills yet.'))]],{plain:1}));
@@ -940,6 +1223,7 @@ const HDEF={
  away:[['T-60','Arrive (1 hour before the game)'],['T-50 to T-30','BP, if available'],['T-30 to T-10','Full infield/outfield, if available'],['T-15','Starting P and C play catch'],['T-5','Start bullpen'],['Top of 1st','Finish bullpen halfway through the top of the first']],
  pregameNote:'Example for a 1:00 PM home game: arrive 11:30, stretch 11:30–11:35, team throw 11:35–11:45, BP 11:45–12:10, I/O 12:10–12:30. Most away games and tournaments have no BP, no I/O, or neither: show up an hour early and see what is available.'
 };
+Object.assign(HDEF,SIGNDEF,{std:STDDEF,book:BOOKDEF});
 const HV=k=>S.handouts[k]!=null?S.handouts[k]:HDEF[k];
 const hk=k=>{if(S.handouts[k]==null)S.handouts[k]=clone(HDEF[k]);return S.handouts[k]};
 const skillCues=k=>{const c=HV('cues');return c[k]||SK[k][2]};
@@ -988,8 +1272,8 @@ const ktags=d=>(d.k||[]).slice(0,3).map(k=>`<span class="tag">${esc(SK[k]?SK[k][
 function subEditor(plan,b,i){const d=byId(b.id);
   if(d.ct==='rounds'){const opts=allDrills().filter(x=>x.c==='hit'&&!x.ct&&(x.w||'').includes(d.sw)&&fitsAge(x,plan.age));
     return `<div class="q"><b class="small">Rounds</b>${(b.sub||[]).map((s,j)=>`<div class="row subrow"><span class="bn">${j+1}</span><select data-sub="${i}:${j}" aria-label="Round ${j+1} drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove round">×</button></div>`).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a round</button></div></div>`}
-  const per=(b.sub||[]).length?Math.round(b.min/b.sub.length):0;
-  return `<div class="q"><b class="small">Stations (${(b.sub||[]).length} × ${per} min)</b>${(b.sub||[]).map((s,j)=>{const opts=allDrills().filter(x=>x.c===s.cat&&!x.ct&&!x.x&&fitsAge(x,plan.age));return `<div class="row subrow"><input type="text" class="slab" data-slab="${i}:${j}" value="${esc(s.lab)}" aria-label="Station name"><select data-scat="${i}:${j}" aria-label="Station area">${CATS.filter(c=>c[0]!=='class').map(c=>`<option value="${c[0]}" ${c[0]===s.cat?'selected':''}>${esc(c[1])}</option>`).join('')}</select><select data-sub="${i}:${j}" aria-label="Station drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}${fitsEnv(x,plan.env)?'':' (other setting)'}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove station">×</button></div>`}).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a station</button></div></div>`;
+  const per=(b.sub||[]).length?Math.round(b.min/(b.rots||b.sub.length)):0;
+  return `<div class="q"><b class="small">Stations (${b.rots?b.rots+' rotations':(b.sub||[]).length} × ${per} min)</b>${(b.sub||[]).map((s,j)=>{const opts=allDrills().filter(x=>x.c===s.cat&&!x.ct&&!x.x&&fitsAge(x,plan.age));return `<div class="row subrow"><input type="text" class="slab" data-slab="${i}:${j}" value="${esc(s.lab)}" aria-label="Station name"><select data-scat="${i}:${j}" aria-label="Station area">${CATS.filter(c=>c[0]!=='class').map(c=>`<option value="${c[0]}" ${c[0]===s.cat?'selected':''}>${esc(c[1])}</option>`).join('')}</select><select data-sub="${i}:${j}" aria-label="Station drill">${opts.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}${fitsEnv(x,plan.env)?'':' (other setting)'}</option>`).join('')}</select><button class="sm xbtn" data-act="subRm" data-v="${i}:${j}" aria-label="Remove station">×</button></div>`}).join('')}<div class="row"><button class="sm" data-act="subAdd" data-v="${i}">Add a station</button></div></div>`;
 }
 function blockRow(plan,b,i){
   const d=byId(b.id);if(!d)return'';const e=edDrill(b),f=fb(d.id),open=ui.bopen===i,off=!fitsEnv(d,plan.env),young=!fitsAge(d,plan.age);
@@ -1005,6 +1289,7 @@ function blockRow(plan,b,i){
       ${d.ct?subEditor(plan,b,i):`<label class="f small">Steps (one per line)<textarea data-bed="${i}:h" rows="${Math.min(8,e.h.length+2)}">${esc(e.h.join('\n'))}</textarea></label>
       <label class="f small">Coach it: cues (one per line)<textarea data-bed="${i}:cu" rows="${Math.min(6,e.cu.length+1)}">${esc(e.cu.join('\n'))}</textarea></label>
       <label class="f small">Equipment<input type="text" data-bed="${i}:eq" value="${esc(e.eq||'')}" placeholder="Balls, tees, cones…"></label>
+      <label class="f small">Our standard<textarea data-bed="${i}:st" rows="2">${esc(e.st||'')}</textarea></label>
       <div class="row small">${ktags(d)}</div>`}
       <div class="acts"><span class="small muted">${isEdited(b)?'Edited for this practice.':(Object.keys(myEd(d.id)).length?'Using your saved version.':'Changes apply to this practice.')}</span>${isEdited(b)?`<button class="sm" data-act="edKeep" data-i="${i}">Save as my version for future practices</button>`:''}${isEdited(b)||Object.keys(myEd(d.id)).length?`<button class="sm" data-act="edReset" data-i="${i}">Reset to original</button>`:''}</div>
       ${d.ct==='stations'?'':`<p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${f.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p>`}</div>
@@ -1053,49 +1338,135 @@ function skillHandoutHTML(k,age){
   const cues=skillCues(k),ds=skillDrills(k,age);
   return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>${esc(SK[k][1])}</h1><div class="sh-sub">${esc(CATN[SK[k][0]].toUpperCase())} · ${esc(ageLabel(age).toUpperCase())} · PLAYER HANDOUT</div></div><div></div></div>
    <h4 style="margin:16px 0 0;font:700 16px 'Barlow Condensed',Arial;text-transform:uppercase">What we look for</h4><ul class="hd-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-   <div class="hd-grid">${ds.map(d=>`<article class="sd"><h3>${esc(d.n)} <small>(${d.env==='b'?'indoor or outdoor':d.env==='i'?'indoor':'outdoor'})</small></h3><ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}${d.ct?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`).join('')||'<p>No drills for this skill at this age yet.</p>'}</div></div>`;
+   <div class="hd-grid">${ds.map(d=>`<article class="sd"><h3>${esc(d.n)} <small>(${d.env==='b'?'indoor or outdoor':d.env==='i'?'indoor':'outdoor'})</small></h3><ul>${d.h.map(x=>`<li>${esc(x.replace(/\.$/,''))}</li>`).join('')}</ul>${d.cu.length?`<p class="sd-cue"><b>Coach it:</b> ${esc(d.cu.join(' '))}</p>`:''}${stdText(d)?`<p class="sd-std"><b>Our standard:</b> ${esc(stdText(d))}</p>`:''}${d.ct?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`).join('')||'<p>No drills for this skill at this age yet.</p>'}</div></div>`;
 }
-function buntHandoutHTML(){const B=HV('bunt');return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Bunt Coverages</h1><div class="sh-sub">PLAYER HANDOUT</div></div><div></div></div>
-  <div class="hd-grid">${B.map(s=>`<article class="sd"><h3>${esc(s.n)}</h3><div class="sd-fig">${dgSVG(buntDG(s.dg))}</div><table><tr><th>Pos</th><th>Job</th></tr>${POS9.map(p=>`<tr><td><b>${p}</b></td><td>${esc(s.r[p]||'')}</td></tr>`).join('')}</table></article>`).join('')}</div></div>`}
-function tableHandout(title,head,rows,note){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>${esc(title)}</h1><div class="sh-sub">PLAYER HANDOUT</div></div><div></div></div>${note?`<p style="margin-top:14px">${esc(note)}</p>`:''}<table><tr>${head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c):`<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</table></div>`}
-function signsHandoutHTML(){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Signs</h1><div class="sh-sub">PLAYER HANDOUT · KEEP THIS PRIVATE</div></div><div></div></div><p style="margin-top:14px">${esc(HV('signsIntro'))}</p><p><b>Indicator:</b> ${esc(HV('indicator'))}</p><div class="hd-grid"><div class="sd"><h3>Offense</h3><table><tr><th>Play</th><th>Sign</th></tr>${HV('off').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div><div class="sd"><h3>Defense</h3><table><tr><th>Play</th><th>Sign</th></tr>${HV('def').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div></div></div>`}
-function pregameHandoutHTML(){return `<div class="sheet handout"><div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>Pregame Structure</h1><div class="sh-sub">T = GAME TIME</div></div><div></div></div><p style="margin-top:14px">${esc(HV('pregameNote'))}</p><div class="hd-grid"><div class="sd"><h3>Home games</h3><table><tr><th>When</th><th>What</th></tr>${HV('home').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div><div class="sd"><h3>Away games</h3><table><tr><th>When</th><th>What</th></tr>${HV('away').map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table></div></div></div>`}
-function currentHandoutHTML(){const v=ui.hv;return v==='skill'?skillHandoutHTML(ui.hskill,S.set.age):v==='bunt'?buntHandoutHTML():v==='relays'?tableHandout('Cuts & Relays',['Situation','Throw to','Cutoff / relay','Who covers','Backups'],HV('relays'),HV('relaysNote')):v==='signs'?signsHandoutHTML():pregameHandoutHTML()}
+const hHead=(title,sub)=>`<div class="sh-head"><div class="sh-team">${esc(S.set.team||'')}</div><div class="sh-t"><h1>${esc(title)}</h1><div class="sh-sub">${esc(sub)}</div></div><div></div></div>`;
+const htable=(head,rows)=>`<table><tr>${head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c):`<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('')}</table>`;
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+/* bodies shared by the single handouts and the team book */
+function signsBody(){return `<p style="margin-top:14px">${esc(HV('sigIntro'))}</p><p><b>Indicator:</b> ${esc(HV('sigInd'))}</p>
+  <div class="hd-grid"><div class="sd"><h3>Signs that need the indicator</h3>${htable(['Play','Sign'],HV('sigOff'))}</div><div class="sd"><h3>Signs that do not need the indicator</h3>${htable(['Play','Sign'],HV('sigNo'))}</div></div>
+  ${HV('sigNote')?`<p class="sd-note">${esc(HV('sigNote'))}</p>`:''}`}
+function coverBody(){const B=HV('bunt2');return `<h3 class="bk-sub">Rules to remember</h3><ul>${lines(HV('covRules')).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3 class="bk-sub">Bunt coverages</h3><div class="hd-grid">${B.map(s=>`<article class="sd"><h3>${esc(s.n)}</h3><div class="sd-fig">${dgSVG(buntDG(s.dg))}</div><table><tr><th>Pos</th><th>Job</th></tr>${POS9.map(p=>`<tr><td><b>${p}</b></td><td>${esc(s.r[p]||'')}</td></tr>`).join('')}</table></article>`).join('')}</div>
+  <h3 class="bk-sub">1st and 3rd coverages</h3>${htable(['#','Catcher\'s signal','Play'],HV('fst'))}`}
+const relaysBody=()=>`${HV('relaysNote')?`<p style="margin-top:14px">${esc(HV('relaysNote'))}</p>`:''}${htable(['Situation','Throw to','Cutoff / relay','Who covers','Backups'],HV('relays'))}`;
+const pregameBody=()=>`<p style="margin-top:14px">${esc(HV('pregameNote'))}</p><div class="hd-grid"><div class="sd"><h3>Home games</h3>${htable(['When','What'],HV('home'))}</div><div class="sd"><h3>Away games</h3>${htable(['When','What'],HV('away'))}</div></div>`;
+const stdBody=()=>`<p style="margin-top:14px">Every drill we run is coached to these standards. They come from our philosophy and checklist, and they print with each drill on the practice plan.</p>${htable(['Area','Our standard'],CATS.filter(c=>HV('std')[c[0]]).map(c=>[c[1],HV('std')[c[0]]]))}`;
+function buntHandoutHTML(){return `<div class="sheet handout">${hHead('Coverages','PLAYER HANDOUT')}${coverBody()}</div>`}
+function signsHandoutHTML(){return `<div class="sheet handout">${hHead('Signs','PLAYER HANDOUT · KEEP THIS PRIVATE')}${signsBody()}</div>`}
+function pregameHandoutHTML(){return `<div class="sheet handout">${hHead('Pregame Structure','T = GAME TIME')}${pregameBody()}</div>`}
+const relaysHandoutHTML=()=>`<div class="sheet handout">${hHead('Cuts & Relays','PLAYER HANDOUT')}${relaysBody()}</div>`;
+
+/* ----- team book ----- */
+const BK=()=>HV('book');
+const bkLogo=()=>{const c=BK().cover;return c.logoData||(c.logo?LOGO:'')};
+function bkText(s){let h='',list='';const close=()=>{if(list){h+=`</${list}>`;list=''}};
+  String(s||'').split('\n').forEach(raw=>{const l=raw.trim();
+    if(!l){close();return}
+    let m;
+    if((m=l.match(/^--\s*(.*)$/))){if(!list){h+='<ul>';list='ul'}h+=`<li class="l2">${esc(m[1])}</li>`;return}
+    if((m=l.match(/^-\s*(.*)$/))){if(list!=='ul'){close();h+='<ul>';list='ul'}h+=`<li>${esc(m[1])}</li>`;return}
+    if((m=l.match(/^(\d+)[.)]\s*(.*)$/))){if(list!=='ol'){close();h+='<ol class="bk-ol">';list='ol'}h+=`<li><span class="bk-num">${m[1]}.</span> ${esc(m[2])}</li>`;return}
+    close();
+    if((m=l.match(/^#\s*(.*)$/)))h+=`<h3 class="bk-sub">${esc(m[1])}</h3>`;
+    else if((m=l.match(/^>\s*(.*)$/)))h+=`<blockquote>${esc(m[1])}</blockquote>`;
+    else if((m=l.match(/^!\s*(.*)$/)))h+=`<p class="bk-big">${esc(m[1])}</p>`;
+    else h+=`<p>${esc(l)}</p>`});
+  close();return h}
+function bkChapterBody(c){return c.kind==='signs'?signsBody():c.kind==='coverages'?coverBody():c.kind==='relays'?relaysBody():c.kind==='pregame'?pregameBody():c.kind==='standards'?stdBody():bkText(c.body)}
+function bookHTML(){const B=BK(),c=B.cover,ch=B.ch.filter(x=>x.on),team=S.set.team||'',run=[team,c.year].filter(Boolean).join(' · ');
+  return `<div class="sheet handout book"><section class="bk-cover">${bkLogo()?`<img src="${esc(bkLogo())}" alt="Team logo">`:''}<div class="bk-year">${esc(c.year)}</div><div class="bk-title">${esc(c.title)}</div>${c.sub?`<div class="bk-subt">${esc(c.sub)}</div>`:''}${team?`<div class="bk-team">${esc(team)}</div>`:''}${c.name?`<div class="bk-name">${esc(c.name)}</div>`:''}</section>
+   <section class="bk-page"><div class="bk-run">${esc(run)}</div><h1>Contents</h1><ol class="bk-toc">${ch.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ol></section>
+   ${ch.map(x=>`<section class="bk-page"><div class="bk-run">${esc(run)}</div><h1>${esc(x.t)}</h1>${bkChapterBody(x)}</section>`).join('')}</div>`}
+function currentHandoutHTML(){const v=ui.hv;return v==='book'?bookHTML():v==='skill'?skillHandoutHTML(ui.hskill,S.set.age):v==='bunt'?buntHandoutHTML():v==='relays'?relaysHandoutHTML():v==='signs'?signsHandoutHTML():pregameHandoutHTML()}
 const editRows=(key,cols,widths)=>`<div class="scroll"><table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th></th></tr>${HV(key).map((r,i)=>`<tr>${r.map((c,j)=>`<td${widths?` style="width:${widths[j]}"`:''}><textarea class="cell" rows="2" data-hrow="${key}" data-i="${i}" data-j="${j}" aria-label="${esc(cols[j])}">${esc(c)}</textarea></td>`).join('')}<td><button class="sm" data-act="hDel" data-v="${key}:${i}">Delete</button></td></tr>`).join('')}</table></div><div class="row"><button class="sm" data-act="hAdd" data-v="${key}:${cols.length}">Add a row</button><button class="sm ghost" data-act="hReset" data-v="${key}">Reset to the starting version</button></div>`;
+const LINKED={signs:['signs','Edit on the Signs tab'],coverages:['bunt','Edit on the Coverages tab'],relays:['relays','Edit on the Cuts & relays tab'],pregame:['pregame','Edit on the Pregame tab'],standards:['',"Edit the standards below"]};
+function bookEditor(){const B=BK(),c=B.cover;
+  let h=`<section class="card noprint"><h3>Cover</h3><div class="bk-cgrid">
+    <label class="f small">Year<input type="text" data-bkc="year" value="${esc(c.year)}"></label>
+    <label class="f small">Title<input type="text" data-bkc="title" value="${esc(c.title)}"></label>
+    <label class="f small">Subtitle<input type="text" data-bkc="sub" value="${esc(c.sub||'')}"></label>
+    <label class="f small">Name on the cover<input type="text" data-bkc="name" value="${esc(c.name||'')}" placeholder="Coach or player name"></label></div>
+    <p class="small muted">The team name comes from Team name on the Day plan page.</p>
+    <div class="row small">${bkLogo()?`<img class="bk-thumb" src="${esc(bkLogo())}" alt="Current logo">`:'<span class="muted">No logo</span>'}<label class="sm filebtn">Change logo<input type="file" accept="image/*" data-bklogo hidden></label>${bkLogo()?'<button class="sm ghost" data-act="bkLogoRm">Remove logo</button>':''}${c.logoData||!c.logo?'<button class="sm ghost" data-act="bkLogoReset">Use the PA Astros logo</button>':''}</div></section>
+   <section class="card noprint"><div class="row spread"><h3>Chapters</h3><div class="row"><button class="sm" data-act="bkAdd">Add a chapter</button><button class="sm ghost" data-act="bkReset">Reset the whole book</button></div></div>
+   <p class="small muted">${esc(BOOK_HELP)}</p><ol class="bk-ed">`;
+  B.ch.forEach((x,i)=>{const L=LINKED[x.kind],open=ui.bkopen===i;
+    h+=`<li class="bk-row ${x.on?'':'off'}"><div class="row spread"><label class="row small"><input type="checkbox" data-bkon="${i}" ${x.on?'checked':''} aria-label="Include ${esc(x.t)}"> <b>${i+1}.</b></label>
+      <input type="text" class="bk-tin" data-bk="${i}:t" value="${esc(x.t)}" aria-label="Chapter title">
+      <span class="row"><button class="sm" data-act="bkOpen" data-v="${i}" aria-expanded="${open}">${open?'Close':'Edit'}</button><button class="sm ghost" data-act="bkUp" data-v="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="sm ghost" data-act="bkDown" data-v="${i}" aria-label="Move down" ${i<B.ch.length-1?'':'disabled'}>↓</button>${x.kind==='text'&&!BOOKDEF.ch.some(z=>z.id===x.id)?`<button class="sm xbtn" data-act="bkDel" data-v="${i}" aria-label="Delete chapter">×</button>`:''}</span></div>
+      ${open?(L?(L[0]?`<p class="small">This chapter uses the same text as the handout. <button class="sm" data-act="hv" data-v="${L[0]}">${esc(L[1])}</button></p>`:`<div class="stack">${CATS.map(cat=>`<label class="f small">${esc(cat[1])}<textarea rows="2" data-hstd="${cat[0]}">${esc(HV('std')[cat[0]]||'')}</textarea></label>`).join('')}<button class="sm ghost" data-act="hReset" data-v="std">Reset the standards</button></div>`):`<textarea class="bk-body" data-bk="${i}:body" rows="14">${esc(x.body||'')}</textarea>`):''}</li>`});
+  return h+'</ol></section>'}
 V.handouts=function(){
-  const tabs=[['skill','Skill handouts'],['bunt','Bunt coverages'],['relays','Cuts & relays'],['signs','Signs'],['pregame','Pregame structure']];
-  let h=`<section class="card noprint"><div class="row spread"><h2>Player handouts</h2><div class="row"><button class="pri" data-act="hWord">Download this handout for Word</button><button data-act="hPrint">Print</button><button data-act="hFile">Download to print</button></div></div>
+  const tabs=[['book','Team book'],['skill','Skill handouts'],['bunt','Coverages'],['relays','Cuts & relays'],['signs','Signs'],['pregame','Pregame structure']];
+  const book=ui.hv==='book';
+  let h=`<section class="card noprint"><div class="row spread"><h2>Player handouts</h2><div class="row"><button class="pri" data-act="hWord">${book?'Download the book for Word':'Download this handout for Word'}</button><button data-act="hPrint">Print</button><button data-act="hFile">Download to print</button></div></div>
    <p class="small muted">Everything here is a starting point. Edit any text; changes save as you go on this device.</p><div class="chips">${tabs.map(t=>chip('hv',t[0],t[1],ui.hv===t[0])).join('')}</div></section>`;
-  if(ui.hv==='skill'){const k=ui.hskill;
+  if(book)h+=bookEditor();
+  else if(ui.hv==='skill'){const k=ui.hskill;
     h+=`<section class="card noprint"><div class="q"><b>Area</b><div class="chips">${CATS.filter(c=>SKBYCAT(c[0]).length).map(c=>chip('hcat',c[0],c[1],ui.hcat===c[0])).join('')}</div></div>
      <div class="q"><b>Skill</b><div class="chips">${SKBYCAT(ui.hcat).map(x=>chip('hskill',x,SK[x][1],k===x,'g')).join('')}</div></div>
      <div class="q"><b>Age level</b><div class="chips">${AGES.map(x=>chip('hage',x[0],x[1],+S.set.age===x[0])).join('')}</div></div>
      <label class="f">What we look for (one per line)<textarea data-hcues="${k}" rows="4">${esc(skillCues(k).join('\n'))}</textarea></label>
      <p class="small muted">${skillDrills(k,S.set.age).length} drills for ${esc(SK[k][1].toLowerCase())} at ${esc(ageLabel(S.set.age))}.</p></section>`;
-  }else if(ui.hv==='bunt'){const B=HV('bunt'),s=B[ui.bsit]||B[0];
-    h+=`<section class="card noprint"><div class="chips">${B.map((x,i)=>chip('bsit',i,x.n,ui.bsit===i)).join('')}</div><div class="hgrid"><div>${dgSVG(buntDG(s.dg))}</div><div class="stack">${POS9.map(p=>`<div class="hslot"><span class="tag">${p}</span><textarea class="cell" rows="2" data-bunt="${ui.bsit}:${p}" aria-label="${p} job">${esc(s.r[p]||'')}</textarea></div>`).join('')}<button class="sm ghost" data-act="hReset" data-v="bunt">Reset all bunt coverages</button></div></div></section>`;
+  }else if(ui.hv==='bunt'){const B=HV('bunt2'),s=B[ui.bsit]||B[0];
+    h+=`<section class="card noprint"><label class="f">Rules to remember (one per line)<textarea data-htext="covRules" rows="6">${esc(HV('covRules'))}</textarea></label>
+     <h3>Bunt coverages</h3><div class="chips">${B.map((x,i)=>chip('bsit',i,x.n.split(' (')[0],ui.bsit===i)).join('')}</div>
+     <label class="f small">Name of this coverage<input type="text" data-buntn="${ui.bsit}" value="${esc(s.n)}"></label>
+     <div class="hgrid"><div>${dgSVG(buntDG(s.dg))}</div><div class="stack">${POS9.map(p=>`<div class="hslot"><span class="tag">${p}</span><textarea class="cell" rows="2" data-bunt="${ui.bsit}:${p}" aria-label="${p} job">${esc(s.r[p]||'')}</textarea></div>`).join('')}<button class="sm ghost" data-act="hReset" data-v="bunt2">Reset all bunt coverages</button></div></div>
+     <h3>1st and 3rd coverages</h3>${editRows('fst',['#','Catcher\'s signal','Play'],['8%','30%','62%'])}</section>`;
   }else if(ui.hv==='relays'){h+=`<section class="card noprint"><label class="f">Note at the top<textarea data-htext="relaysNote" rows="2">${esc(HV('relaysNote'))}</textarea></label>${editRows('relays',['Situation','Throw to','Cutoff / relay','Who covers','Backups'])}</section>`}
-  else if(ui.hv==='signs'){h+=`<section class="card noprint"><label class="f">How our signs work<textarea data-htext="signsIntro" rows="3">${esc(HV('signsIntro'))}</textarea></label><label class="f">Indicator<input type="text" data-htext="indicator" value="${esc(HV('indicator'))}"></label><h3>Offense</h3>${editRows('off',['Play','Our sign'],['45%','55%'])}<h3>Defense</h3>${editRows('def',['Play','Our sign'],['45%','55%'])}<p class="small muted">Signs are saved only in this browser. Keep the printed copy private.</p></section>`}
+  else if(ui.hv==='signs'){h+=`<section class="card noprint"><label class="f">How our signs work<textarea data-htext="sigIntro" rows="3">${esc(HV('sigIntro'))}</textarea></label><label class="f">Indicator<input type="text" data-htext="sigInd" value="${esc(HV('sigInd'))}"></label>
+     <h3>Signs that need the indicator</h3>${editRows('sigOff',['Play','Our sign'],['35%','65%'])}<h3>Signs that do not need the indicator</h3>${editRows('sigNo',['Play','Our sign'],['25%','75%'])}
+     <label class="f">Fakes and other rules<textarea data-htext="sigNote" rows="3">${esc(HV('sigNote'))}</textarea></label><p class="small muted">The catcher's defensive signs are on the Coverages tab. Signs are saved only in this browser. Keep the printed copy private.</p></section>`}
   else{h+=`<section class="card noprint"><label class="f">Note<textarea data-htext="pregameNote" rows="3">${esc(HV('pregameNote'))}</textarea></label><h3>Home games</h3>${editRows('home',['When','What'],['22%','78%'])}<h3>Away games</h3>${editRows('away',['When','What'],['22%','78%'])}<p class="small muted">From your Pre Game Structure. T-90 means 90 minutes before first pitch.</p></section>`}
   h+=`<div class="eyebrow noprint" style="margin-top:4px">Preview</div><div class="sheet-wrap" id="hprev">${currentHandoutHTML()}</div>`;
   return h;
 };
-async function handoutDocx(){
-  const D=newDoc(),R=D.R,P=D.P,b=[],v=ui.hv,team=S.set.team?S.set.team+'  ·  ':'';
-  const title=(t,sub)=>{b.push(P(R(t,{b:1,sz:40,c:'14213D'}),{after:0}));b.push(P(R(team+(sub||'Player handout'),{c:'56637B'}),{after:160}))};
+/* ----- Word ----- */
+function wordKit(D){const R=D.R,P=D.P;
   const th=hs=>hs.map(x=>P(R(x,{b:1,c:'FFFFFF'}),{after:0}));
   const tbl=(W,head,rows)=>D.table(W,[th(head)].concat(rows.map(r=>r.map((c,i)=>P(R(c,i?{}:{b:1}),{after:0})))),{head:1});
+  const h2=t=>P(R(t,{b:1,sz:26,c:'14213D'}),{before:200,after:60,keep:1});
+  return {tbl,h2,
+   signs:b=>{b.push(P(R(HV('sigIntro')),{after:80}));b.push(P(R('Indicator: ',{b:1})+R(HV('sigInd')),{after:160}));b.push(h2('Signs that need the indicator'));b.push(tbl([3600,6600],['Play','Sign'],HV('sigOff')));b.push(h2('Signs that do not need the indicator'));b.push(tbl([2600,7600],['Play','Sign'],HV('sigNo')));if(HV('sigNote'))b.push(P(R(HV('sigNote'),{b:1}),{before:160,shade:'FDECEB'}))},
+   cov:async b=>{b.push(h2('Rules to remember'));lines(HV('covRules')).forEach(x=>b.push(P(R('•  '+x),{ind:200,after:20})));const B=HV('bunt2');
+     for(const s of B){b.push(h2(s.n));b.push(P(await dgImg(D,buntDG(s.dg),3.6),{center:1}));b.push(tbl([1400,8800],['Pos','Job'],POS9.map(p=>[p,s.r[p]||''])))}
+     b.push(h2('1st and 3rd coverages'));b.push(tbl([800,3000,6400],['#','Catcher\'s signal','Play'],HV('fst')))},
+   relays:b=>{if(HV('relaysNote'))b.push(P(R(HV('relaysNote'),{c:'56637B'}),{after:120}));b.push(tbl([2600,1400,2300,2300,1600],['Situation','Throw to','Cutoff / relay','Who covers','Backups'],HV('relays')))},
+   pregame:b=>{b.push(P(R(HV('pregameNote'),{c:'56637B'}),{after:120}));b.push(h2('Home games'));b.push(tbl([2200,8000],['When','What'],HV('home')));b.push(h2('Away games'));b.push(tbl([2200,8000],['When','What'],HV('away')))},
+   std:b=>{b.push(P(R('Every drill we run is coached to these standards. They come from our philosophy and checklist, and they print with each drill on the practice plan.'),{after:120}));b.push(tbl([2600,7600],['Area','Our standard'],CATS.filter(c=>HV('std')[c[0]]).map(c=>[c[1],HV('std')[c[0]]])))},
+   text:(b,s)=>{String(s||'').split('\n').forEach(raw=>{const l=raw.trim();if(!l)return;let m;
+     if((m=l.match(/^--\s*(.*)$/)))b.push(P(R('◦  '+m[1]),{ind:600,after:20}));
+     else if((m=l.match(/^-\s*(.*)$/)))b.push(P(R('•  '+m[1]),{ind:240,after:30}));
+     else if((m=l.match(/^(\d+)[.)]\s*(.*)$/)))b.push(P(R(m[1]+'.  ',{b:1,c:'B3261E'})+R(m[2]),{ind:240,after:40}));
+     else if((m=l.match(/^#\s*(.*)$/)))b.push(h2(m[1]));
+     else if((m=l.match(/^>\s*(.*)$/)))b.push(P(R(m[1],{i:1,c:'4A5568'}),{ind:400,before:80,after:120}));
+     else if((m=l.match(/^!\s*(.*)$/)))b.push(P(R(m[1],{b:1,sz:30,c:'B3261E'}),{center:1,before:140,after:140}));
+     else b.push(P(R(l),{after:120}))})}}}
+function imgBytes(url){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0);c.toBlob(b=>b?b.arrayBuffer().then(a=>res({bytes:new Uint8Array(a),r:h/w}),rej):rej(new Error('png')),'image/png')};im.onerror=()=>rej(new Error('img'));im.src=url})}
+async function bookDocx(){const D=newDoc(),R=D.R,P=D.P,b=[],K=wordKit(D),B=BK(),c=B.cover,ch=B.ch.filter(x=>x.on),team=S.set.team||'';
+  if(bkLogo()){try{const im=await imgBytes(bkLogo());b.push(P(D.img(im.bytes,3.2,+(3.2*im.r).toFixed(2)),{center:1,before:600,after:200}))}catch(e){}}
+  b.push(P(R(c.year,{b:1,sz:40,c:'B3261E'}),{center:1,after:0}));b.push(P(R((c.title||'').toUpperCase(),{b:1,sz:88,c:'14213D'}),{center:1,after:80}));
+  if(c.sub)b.push(P(R(c.sub,{sz:32,c:'4A5568'}),{center:1,after:80}));if(team)b.push(P(R(team,{b:1,sz:28}),{center:1,after:40}));if(c.name)b.push(P(R(c.name,{sz:28}),{center:1}));
+  b.push(D.brk());b.push(P(R('Contents',{b:1,sz:40,c:'14213D'}),{after:160}));ch.forEach((x,i)=>b.push(P(R((i+1)+'.  ',{b:1,c:'B3261E'})+R(x.t,{sz:24}),{after:80})));
+  for(const x of ch){b.push(D.brk());b.push(P(R(x.t.toUpperCase(),{b:1,sz:36,c:'14213D'}),{after:160}));
+    if(x.kind==='signs')K.signs(b);else if(x.kind==='coverages')await K.cov(b);else if(x.kind==='relays')K.relays(b);else if(x.kind==='pregame')K.pregame(b);else if(x.kind==='standards')K.std(b);else K.text(b,x.body)}
+  return D.build(b)}
+async function handoutDocx(){
+  if(ui.hv==='book')return bookDocx();
+  const D=newDoc(),R=D.R,P=D.P,b=[],v=ui.hv,team=S.set.team?S.set.team+'  ·  ':'',K=wordKit(D);
+  const title=(t,sub)=>{b.push(P(R(t,{b:1,sz:40,c:'14213D'}),{after:0}));b.push(P(R(team+(sub||'Player handout'),{c:'56637B'}),{after:160}))};
   if(v==='skill'){const k=ui.hskill;title(SK[k][1],CATN[SK[k][0]]+'  ·  '+ageLabel(S.set.age)+'  ·  Player handout');
     b.push(P(R('What we look for',{b:1,sz:26}),{keep:1}));skillCues(k).forEach(c=>b.push(P(R('•  '+c),{ind:200,after:20})));
     for(const d of skillDrills(k,S.set.age)){b.push(P(R(d.n.toUpperCase(),{b:1,sz:24,c:'14213D'})+R('  ('+(d.env==='b'?'indoor or outdoor':d.env==='i'?'indoor':'outdoor')+')',{sz:18,c:'4A5568'}),{before:220,keep:1}));
-      d.h.forEach(z=>b.push(P(R('•  '+z),{ind:200,after:20,keep:1})));if(d.cu.length)b.push(P(R('Coach it: ',{b:1})+R(d.cu.join(' ')),{keep:1}));
+      d.h.forEach(z=>b.push(P(R('•  '+z),{ind:200,after:20,keep:1})));if(d.cu.length)b.push(P(R('Coach it: ',{b:1})+R(d.cu.join(' ')),{keep:1}));const st=stdText(d);if(st)b.push(P(R('Our standard: ',{b:1,c:'B3261E'})+R(st),{keep:1}));
       const g=dgFor(d);if(g)b.push(P(await dgImg(D,g,3.6),{after:60}))}}
-  else if(v==='bunt'){title('Bunt coverages');const B=HV('bunt');
-    for(let i=0;i<B.length;i++){const s=B[i];if(i)b.push(D.brk());b.push(P(R(s.n,{b:1,sz:30,c:'14213D'}),{after:80}));b.push(P(await dgImg(D,buntDG(s.dg),4.6),{center:1}));b.push(tbl([1400,8800],['Pos','Job'],POS9.map(p=>[p,s.r[p]||''])))}}
-  else if(v==='relays'){title('Cuts & relays');b.push(P(R(HV('relaysNote'),{c:'56637B'}),{after:120}));b.push(tbl([2600,1400,2300,2300,1600],['Situation','Throw to','Cutoff / relay','Who covers','Backups'],HV('relays')))}
-  else if(v==='signs'){title('Signs','Player handout  ·  Keep this private');b.push(P(R(HV('signsIntro')),{after:80}));b.push(P(R('Indicator: ',{b:1})+R(HV('indicator')),{after:160}));
-    b.push(P(R('Offense',{b:1,sz:26}),{keep:1}));b.push(tbl([4200,6000],['Play','Our sign'],HV('off')));b.push(P(R('Defense',{b:1,sz:26}),{before:240,keep:1}));b.push(tbl([4200,6000],['Play','Our sign'],HV('def')))}
-  else{title('Pregame structure','T = game time');b.push(P(R(HV('pregameNote'),{c:'56637B'}),{after:120}));b.push(P(R('Home games',{b:1,sz:26}),{keep:1}));b.push(tbl([2200,8000],['When','What'],HV('home')));b.push(P(R('Away games',{b:1,sz:26}),{before:240,keep:1}));b.push(tbl([2200,8000],['When','What'],HV('away')))}
+  else if(v==='bunt'){title('Coverages');await K.cov(b)}
+  else if(v==='relays'){title('Cuts & relays');K.relays(b)}
+  else if(v==='signs'){title('Signs','Player handout  ·  Keep this private');K.signs(b)}
+  else{title('Pregame structure','T = game time');K.pregame(b)}
   return D.build(b);
 }
 
@@ -1135,7 +1506,7 @@ document.addEventListener('click',async e=>{
   if(a==='pcat'){ui.cat=v;ui.skill='';render();return}
   if(a==='pskill'){ui.skill=v;render();return}
   if(a==='fav'){setFb(v,{fav:!fb(v).fav});const el=$('#pklist');if(el&&p)el.innerHTML=pickerList(p);return}
-  if(!p&&!['hv','hcat','hskill','hage','bsit','hWord','hPrint','hFile','hDel','hAdd','hReset'].includes(a))return;
+  if(!p&&!['hv','hcat','hskill','hage','bsit','hWord','hPrint','hFile','hDel','hAdd','hReset','bkOpen','bkUp','bkDown','bkAdd','bkDel','bkReset','bkLogoRm','bkLogoReset'].includes(a))return;
   if(a==='pAdd'){const d=byId(v);if(ui.cat==='pre'||(d.rp&&ui.cat==='pre')){p.pre=p.pre||[];p.pre.push({id:v,r:10});toast('Added to pre-practice')}
     else{const b={id:v,min:d.m};if(d.ct==='rounds')b.sub=pickRounds({env:p.env,age:p.age,focus:p.focus},p.date,new Set(p.blocks.flatMap(x=>(x.sub||[]).map(s=>s.id))),d.sw,4);if(d.ct==='stations')b.sub=stationSubs({env:p.env,age:p.age,focus:p.focus},p.date,new Set(p.blocks.map(x=>x.id)),S.set.stations);if(v==='coachbp')b.note=bpNote(p);p.blocks.push(b);toast('Added: '+d.n)}
     savePlan();return}
@@ -1164,17 +1535,24 @@ document.addEventListener('click',async e=>{
   if(a==='word'){toast('Building the Word file…');try{saveFile(await planDocx(p),'practice-plan-'+p.date+'.docx')}catch(x){toast('Could not build the Word file.')}return}
   if(a==='copy'){try{await navigator.clipboard.writeText(planText(p));toast('Copied')}catch(x){toast('Copy is blocked here.')}return}
   /* handouts */
-  if(a==='hv'){ui.hv=v;render();return}
+  if(a==='hv'){ui.hv=v;render();if(v!=='book')window.scrollTo(0,0);return}
+  if(a==='bkOpen'){ui.bkopen=ui.bkopen===+v?null:+v;render();return}
+  if(a==='bkUp'||a==='bkDown'){const C=hk('book').ch,i=+v,j=a==='bkUp'?i-1:i+1;if(j<0||j>=C.length)return;[C[i],C[j]]=[C[j],C[i]];if(ui.bkopen===i)ui.bkopen=j;savePlan();return}
+  if(a==='bkAdd'){const C=hk('book').ch;C.push({id:'c'+Date.now(),t:'New chapter',on:1,kind:'text',body:''});ui.bkopen=C.length-1;savePlan();return}
+  if(a==='bkDel'){if(!confirm('Delete this chapter?'))return;hk('book').ch.splice(+v,1);ui.bkopen=null;savePlan();return}
+  if(a==='bkReset'){if(!confirm('Put the whole book back to the starting text? Your edits to the book chapters will be lost.'))return;delete S.handouts.book;ui.bkopen=null;savePlan();return}
+  if(a==='bkLogoRm'){const B=hk('book');delete B.cover.logoData;B.cover.logo=0;savePlan();return}
+  if(a==='bkLogoReset'){const B=hk('book');delete B.cover.logoData;B.cover.logo=1;savePlan();return}
   if(a==='hcat'){ui.hcat=v;ui.hskill=SKBYCAT(v)[0];render();return}
   if(a==='hskill'){ui.hskill=v;render();return}
   if(a==='hage'){S.set.age=+v;save();render();return}
   if(a==='bsit'){ui.bsit=+v;render();return}
   if(a==='hDel'){const [k,i]=v.split(':');hk(k).splice(+i,1);savePlan();return}
   if(a==='hAdd'){const [k,n]=v.split(':');hk(k).push(Array(+n).fill(''));savePlan();return}
-  if(a==='hReset'){delete S.handouts[v];if(v==='bunt')ui.bsit=0;savePlan();return}
+  if(a==='hReset'){delete S.handouts[v];if(v==='bunt2')ui.bsit=0;if(v==='book')ui.bkopen=null;savePlan();return}
   if(a==='hPrint'){try{window.print()}catch(x){toast('Printing is blocked here. Use Download to print.')}return}
-  if(a==='hFile'){saveFile(printHTML(currentHandoutHTML(),'Handout'),'handout-'+ui.hv+'.html','Downloaded. Open it and print.');return}
-  if(a==='hWord'){toast('Building the Word file…');try{saveFile(await handoutDocx(),'handout-'+(ui.hv==='skill'?ui.hskill:ui.hv)+'.docx')}catch(x){toast('Could not build the Word file.')}return}
+  if(a==='hFile'){saveFile(printHTML(currentHandoutHTML(),'Handout'),(ui.hv==='book'?'team-book':'handout-'+ui.hv)+'.html','Downloaded. Open it and print.');return}
+  if(a==='hWord'){toast('Building the Word file…');try{saveFile(await handoutDocx(),(ui.hv==='book'?'team-book':'handout-'+(ui.hv==='skill'?ui.hskill:ui.hv))+'.docx')}catch(x){toast('Could not build the Word file.')}return}
 });
 document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.id==='datepick'&&t.value){ui.date=t.value;ui.ci=null;ui.rebuild=false;render();return}
@@ -1183,9 +1561,15 @@ document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.id==='pkcat'){ui.cat=t.value;ui.skill='';render();return}
   if(t.id==='pkskill'){ui.skill=t.value;render();return}
   if(t.dataset.htext!=null){S.handouts[t.dataset.htext]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
+  if(t.dataset.bkc){hk('book').cover[t.dataset.bkc]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
+  if(t.dataset.bk){const [i,f]=t.dataset.bk.split(':');hk('book').ch[+i][f]=t.value;save();render();return}
+  if(t.dataset.bkon){hk('book').ch[+t.dataset.bkon].on=t.checked?1:0;save();render();return}
+  if(t.dataset.hstd){hk('std')[t.dataset.hstd]=t.value.trim();save();render();return}
+  if(t.dataset.bklogo!=null){const f=t.files&&t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const B=hk('book');B.cover.logoData=c.toDataURL('image/png');B.cover.logo=1;save();render()};im.onerror=()=>toast('That file is not an image this page can read.');im.src=rd.result};rd.readAsDataURL(f);return}
   if(t.dataset.hcues){const c=hk('cues');c[t.dataset.hcues]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);save();render();return}
   if(t.dataset.hrow){hk(t.dataset.hrow)[+t.dataset.i][+t.dataset.j]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
-  if(t.dataset.bunt){const [i,pos]=t.dataset.bunt.split(':');hk('bunt')[+i].r[pos]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
+  if(t.dataset.buntn){hk('bunt2')[+t.dataset.buntn].n=t.value;save();render();return}
+  if(t.dataset.bunt){const [i,pos]=t.dataset.bunt.split(':');hk('bunt2')[+i].r[pos]=t.value;save();const pv=$('#hprev');if(pv)pv.innerHTML=currentHandoutHTML();return}
   if(!p)return;
   if(t.id==='page'){p.age=+t.value;S.set.age=p.age;savePlan();return}
   if(t.id==='pstart'){p.start=t.value;savePlan();return}
@@ -1193,7 +1577,7 @@ document.addEventListener('change',e=>{const t=e.target,p=curPlan();
   if(t.dataset.bmin){p.blocks[+t.dataset.bmin].min=clamp(+t.value||1,1,240);savePlan();return}
   if(t.dataset.blabel){p.blocks[+t.dataset.blabel].label=t.value;save();return}
   if(t.dataset.bnote){p.blocks[+t.dataset.bnote].note=t.value;save();return}
-  if(t.dataset.bed){const [i,k]=t.dataset.bed.split(':'),b=p.blocks[+i],d=byId(b.id),base=Object.assign({},d,myEd(d.id));
+  if(t.dataset.bed){const [i,k]=t.dataset.bed.split(':'),b=p.blocks[+i],d=byId(b.id),base=Object.assign({},d,myEd(d.id));base.st=base.st||HV('std')[d.c]||'';
     if(k==='n'){const v=t.value.trim();if(!v||v===base.n)delete b.label;else b.label=v}
     else{const v=(k==='h'||k==='cu')?t.value.split('\n').map(x=>x.trim()).filter(Boolean):t.value.trim();b.ed=b.ed||{};
       if(JSON.stringify(v)===JSON.stringify(base[k]||(k==='eq'?'':[])))delete b.ed[k];else b.ed[k]=v;if(!Object.keys(b.ed).length)delete b.ed}
